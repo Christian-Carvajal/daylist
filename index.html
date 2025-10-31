@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daylist - Your Daily Task Manager & Student Planner</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="Daylist is a powerful student planner and daily task manager for organizing tasks, courses, schedules, and notes. Stay productive with smart notifications, streak tracking, and Google Calendar sync. Perfect for students and professionals.">
+    <meta name="keywords" content="Daylist, daily planner, student planner, task manager, todo list, course scheduler, academic planner, productivity app, study planner, homework tracker, schedule organizer, task organizer, daily tasks, student productivity, time management, course management, notes app, calendar sync, streak tracker">
+    <meta name="author" content="Daylist">
+    <meta name="robots" content="index, follow">
+    <meta name="language" content="English">
+    <meta name="revisit-after" content="7 days">
+    
+    <!-- Open Graph / Facebook Meta Tags -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://yourdomain.com/">
+    <meta property="og:title" content="Daylist - Your Daily Task Manager & Student Planner">
+    <meta property="og:description" content="Organize your tasks, courses, and schedule with Daylist. The ultimate student planner with smart notifications, streak tracking, and Google Calendar sync.">
+    <meta property="og:image" content="https://yourdomain.com/logo/android/android-launchericon-512-512.png">
+    <meta property="og:site_name" content="Daylist">
+    <meta property="og:locale" content="en_US">
+    
+    <!-- Twitter Card Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://yourdomain.com/">
+    <meta name="twitter:title" content="Daylist - Your Daily Task Manager & Student Planner">
+    <meta name="twitter:description" content="Organize your tasks, courses, and schedule with Daylist. The ultimate student planner with smart notifications, streak tracking, and Google Calendar sync.">
+    <meta name="twitter:image" content="https://yourdomain.com/logo/android/android-launchericon-512-512.png">
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://yourdomain.com/">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#4CAF50">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Daylist">
+    <meta name="application-name" content="Daylist">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Favicons for All Platforms -->
+    <link rel="icon" type="image/png" sizes="16x16" href="logo/ios/16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="logo/ios/32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="logo/android/android-launchericon-48-48.png">
+    <link rel="shortcut icon" href="logo/ios/32.png">
+    
+    <!-- Apple Touch Icons (iOS) -->
+    <link rel="apple-touch-icon" sizes="57x57" href="logo/ios/57.png">
+    <link rel="apple-touch-icon" sizes="60x60" href="logo/ios/60.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="logo/ios/72.png">
+    <link rel="apple-touch-icon" sizes="76x76" href="logo/ios/76.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="logo/ios/114.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="logo/ios/120.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="logo/ios/144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="logo/ios/152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="logo/ios/180.png">
+    
+    <!-- Windows Tiles -->
+    <meta name="msapplication-TileColor" content="#4CAF50">
+    <meta name="msapplication-TileImage" content="logo/windows11/Square150x150Logo.scale-200.png">
+    <meta name="msapplication-config" content="browserconfig.xml">
+    
+    <!-- Preconnect to external resources for faster loading -->
+    <link rel="preconnect" href="https://apis.google.com">
+    <link rel="preconnect" href="https://accounts.google.com">
+    <link rel="dns-prefetch" href="https://apis.google.com">
+    <link rel="dns-prefetch" href="https://accounts.google.com">
+    
+    <!-- Structured Data (Schema.org JSON-LD) -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Daylist",
+        "alternateName": "Daylist Student Planner",
+        "url": "https://yourdomain.com/",
+        "logo": "https://yourdomain.com/logo/android/android-launchericon-512-512.png",
+        "description": "Daylist is a comprehensive student planner and daily task manager for organizing tasks, courses, schedules, and notes. Features include smart notifications, streak tracking, Google Calendar sync, and rich text note-taking.",
+        "applicationCategory": "ProductivityApplication",
+        "operatingSystem": "Web Browser, Android, iOS, Windows",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        },
+        "featureList": [
+            "Task Management",
+            "Course Scheduling",
+            "Rich Text Notes",
+            "Smart Notifications",
+            "Streak Tracking",
+            "Google Calendar Sync",
+            "Dark Mode",
+            "Statistics & Analytics",
+            "Offline Support"
+        ],
+        "browserRequirements": "Requires JavaScript. Requires HTML5.",
+        "softwareVersion": "1.0",
+        "author": {
+            "@type": "Organization",
+            "name": "Daylist"
+        }
+    }
+    </script>
+    
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Google API Libraries - Deferred for faster initial load -->
+    <script src="https://apis.google.com/js/api.js" defer></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    
+    <style>
+        .page-loader{position:fixed;top:0;left:0;width:100%;height:100%;background:var(--bg-primary,#f5f5f5);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99999;transition:opacity .3s ease}.page-loader.hidden{opacity:0;pointer-events:none}.loader-spinner{width:50px;height:50px;border:4px solid rgba(76,175,80,.2);border-top-color:#4CAF50;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.loader-text{margin-top:20px;color:#666;font-size:14px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}[data-theme="dark"] .page-loader{background:var(--bg-primary,#1a1a1a)}[data-theme="dark"] .loader-text{color:#aaa}
+    </style>
+</head>
+<body>
+    <div class="page-loader" id="pageLoader">
+        <div class="loader-spinner"></div>
+        <div class="loader-text">Loading Daylist...</div>
+    </div>
+    
+    <div class="container">
+    <!-- Modal for Editing Profile -->
+    <div class="modal" id="profileModal">
+        <div class="modal-content">
+            <h3>Edit Your Profile</h3>
+            <div class="input-group">
+                <label for="userName">Your Name:</label>
+                <input type="text" id="userName" placeholder="Enter your name" class="task-input">
+            </div>
+            <div class="input-group">
+                <label for="userPhotoEdit">Profile Photo:</label>
+                <input type="file" id="userPhotoEdit" accept="image/*" class="file-input">
+                <div class="photo-preview" id="editPhotoPreview"></div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" id="cancelProfileBtn">Cancel</button>
+                <button class="btn-add" id="confirmProfileBtn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Welcome Onboarding Modal -->
+    <div class="modal onboarding-modal" id="onboardingModal">
+        <div class="onboarding-content">
+            <div class="onboarding-header">
+                <div class="welcome-badge">
+                    <span class="badge-icon">🎓</span>
+                </div>
+                <h1 class="onboarding-title">Welcome to Daylist!</h1>
+                <p class="onboarding-subtitle">Let's set up your profile to get started</p>
+            </div>
+
+            <div class="onboarding-body">
+                <!-- Photo Upload Section -->
+                <div class="photo-upload-section">
+                    <div class="photo-upload-area" id="photoUploadArea">
+                        <div class="photo-placeholder" id="photoPlaceholder">
+                            <div class="upload-icon">📷</div>
+                            <p class="upload-text">Click or drag to upload your photo</p>
+                            <p class="upload-hint">JPG, PNG or GIF (max 5MB)</p>
+                        </div>
+                        <img class="photo-preview-img" id="photoPreviewImg" style="display: none;">
+                        <input type="file" id="userPhoto" accept="image/*" style="display: none;">
+                    </div>
+                    <button class="btn-change-photo" id="changePhotoBtn" style="display: none;">
+                        Change Photo
+                    </button>
+                </div>
+
+                <!-- Form Fields -->
+                <div class="onboarding-form">
+                    <div class="form-group-onboarding">
+                        <label for="onboardingName" class="form-label-onboarding">
+                            <span class="label-icon">👤</span>
+                            Full Name
+                        </label>
+                        <input 
+                            type="text" 
+                            id="onboardingName" 
+                            class="form-input-onboarding" 
+                            placeholder="Enter your full name"
+                            required
+                        >
+                    </div>
+
+                    <div class="features-preview">
+                        <div class="feature-item">
+                            <span class="feature-icon">✓</span>
+                            <span class="feature-text">Organize tasks & assignments</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-icon">✓</span>
+                            <span class="feature-text">Track courses & schedule</span>
+                        </div>
+                        <div class="feature-item">
+                            <span class="feature-icon">✓</span>
+                            <span class="feature-text">Never miss a deadline</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="onboarding-footer">
+                <button class="btn-get-started" id="btnGetStarted">
+                    <span class="btn-text">Get Started</span>
+                    <span class="btn-arrow">→</span>
+                </button>
+                <p class="privacy-note">Your data is stored locally on your device</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Validation Error Modal -->
+    <div id="validationErrorModal" class="modal" style="display: none; position: fixed !important; top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important; background-color: rgba(0,0,0,0.6) !important; z-index: 10000 !important; align-items: center !important; justify-content: center !important;">
+        <div class="modal-content" style="max-width: 400px; padding: 30px; background: white !important; border-radius: 15px !important; box-shadow: 0 10px 40px rgba(0,0,0,0.3) !important; text-align: center;">
+            <div style="font-size: 48px; margin-bottom: 15px;">⚠️</div>
+            <h2 style="margin-bottom: 15px; color: #ff4444; font-size: 24px;">Invalid Student ID</h2>
+            <p id="validationErrorMessage" style="color: #666; margin-bottom: 25px; font-size: 15px; line-height: 1.6;">
+                Student ID can only contain numbers and hyphens (-), with a maximum of 2 hyphens.
+            </p>
+            <button id="closeValidationErrorBtn" style="width: 100%; padding: 15px; background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%); border: none; border-radius: 10px; cursor: pointer; font-weight: 600; color: white; font-size: 16px; transition: transform 0.2s;">
+                OK
+            </button>
+        </div>
+    </div>
+
+        <!-- Header -->
+        <header class="header">
+            <div class="greeting" style="display: flex; align-items: center; gap: 15px;">
+                <div id="headerProfilePicture" style="flex-shrink: 0;"></div>
+                <div style="flex: 1;">
+                    <h1 id="userGreeting">Hello, Student</h1>
+                    <p class="date" id="currentDate">Loading...</p>
+                    <div id="homeStreakCounter" class="streak-counter"></div>
+                </div>
+            </div>
+            <button class="edit-profile-btn" id="editProfileBtn" title="Edit Profile">✏️</button>
+        </header>
+
+        <!-- Student ID Card -->
+        <div class="student-card">
+            <div class="card-content">
+                <div class="card-left">
+                    <img class="student-photo" id="cardPhoto" src="" alt="Student Photo" style="width: 80px; height: 100px; background: linear-gradient(135deg, #cccccc 0%, #999999 100%); object-fit: contain; object-position: center; border-radius: 4px;">
+                    <div class="barcode">|||||||||||||||||||</div>
+                </div>
+                <div class="card-right">
+                    <div class="card-header">
+                        <img src="school/perps.jpg" alt="School Logo" class="school-logo">
+                    </div>
+                    <div class="student-info">
+                        <p class="label">NAME</p>
+                        <p class="value" id="cardName">STUDENT</p>
+                        <p class="label">DATE & TIME</p>
+                        <p class="value realtime-clock" id="cardDateTime">Loading...</p>
+                        <p class="signature" id="cardSignature">Student</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- To-do Section -->
+        <div class="todo-section">
+            <div class="todo-header">
+                <h2>To-do</h2>
+                <select id="status-filter" class="status-dropdown">
+                    <option value="ongoing">Ongoing</option>
+                    <option value="completed">Completed</option>
+                    <option value="all">All</option>
+                </select>
+            </div>
+
+            <!-- Search and Filter Bar -->
+            <div class="search-filter-container">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="taskSearch" class="search-input" placeholder="Search tasks...">
+                    <button class="search-clear" id="searchClear" style="display: none;">×</button>
+                </div>
+                <div class="filter-options">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="high">🔴 High</button>
+                    <button class="filter-btn" data-filter="medium">🟡 Medium</button>
+                    <button class="filter-btn" data-filter="low">🟢 Low</button>
+                </div>
+            </div>
+
+            <div class="todo-list" id="todoList">
+                <div class="empty-state">
+                    <div class="clipboard-icon">📋</div>
+                    <p>No tasks to accomplish.</p>
+                </div>
+            </div>
+            <button class="add-task-btn" id="addTaskBtn">+ Add Task</button>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="index.html" class="nav-item active">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label">Home</span>
+            </a>
+            <a href="courses.html" class="nav-item">
+                <span class="nav-icon">📁</span>
+                <span class="nav-label">Courses</span>
+            </a>
+            <a href="calendar.html" class="nav-item">
+                <span class="nav-icon">📅</span>
+                <span class="nav-label">Calendar</span>
+            </a>
+            <a href="schedule.html" class="nav-item">
+                <span class="nav-icon">🗓️</span>
+                <span class="nav-label">Schedule</span>
+            </a>
+            <a href="notes.html" class="nav-item">
+                <span class="nav-icon">📝</span>
+                <span class="nav-label">Notes</span>
+            </a>
+            <a href="statistics.html" class="nav-item">
+                <span class="nav-icon">📊</span>
+                <span class="nav-label">Stats</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-label">Settings</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Modal for Adding Task -->
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <h3>Add New Task</h3>
+            <input type="text" id="taskInput" placeholder="Enter task description" class="task-input">
+            
+            <div class="task-datetime">
+                <div class="input-group">
+                    <label for="taskDate">Date: <span style="color: red;">*</span></label>
+                    <input type="date" id="taskDate" class="date-input" required>
+                </div>
+                <div class="input-group">
+                    <label for="taskTime">Time: <span style="color: #999; font-weight: normal;">(optional)</span></label>
+                    <div class="time-input-container">
+                        <input type="time" id="taskTime" class="time-input" placeholder="Select time">
+                        <input type="text" id="taskTimeFallback" class="time-input time-input-fallback" placeholder="--:-- --" readonly style="display: none;">
+                        <span class="time-trigger-icon" id="timeTriggerIcon">🕐</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label for="taskCourse">Course (optional):</label>
+                <select id="taskCourse" class="course-select">
+                    <option value="">No course</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label required" for="taskPriority">Priority:</label>
+                <select id="taskPriority" class="form-input">
+                    <option value="none">No Priority</option>
+                    <option value="low">🟢 Low Priority</option>
+                    <option value="medium">🟡 Medium Priority</option>
+                    <option value="high">🔴 High Priority</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="taskNotes">Notes (optional):</label>
+                <textarea id="taskNotes" class="form-input" placeholder="Add additional details or notes..." maxlength="500"></textarea>
+                <div class="char-counter">
+                    <span id="notesCharCount">0</span>/500
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-cancel" id="cancelBtn">Cancel</button>
+                <button class="btn-add" id="confirmAddBtn">Add Task</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Editing Profile -->
+    <div class="modal" id="profileModal">
+        <div class="modal-content">
+            <h3>Edit Your Profile</h3>
+            <div class="input-group">
+                <label for="userName">Your Name:</label>
+                <input type="text" id="userName" placeholder="Enter your name" class="task-input">
+            </div>
+            <div class="input-group">
+                <label for="userIdNo">ID Number:</label>
+                <input type="text" id="userIdNo" placeholder="Enter ID number" class="task-input">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" id="cancelProfileBtn">Cancel</button>
+                <button class="btn-add" id="confirmProfileBtn">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Universal Time Picker Modal -->
+    <div class="universal-time-modal" id="universalTimeModal" style="display: none;">
+        <div class="universal-time-content">
+            <div class="universal-time-header">
+                <h3>Select Time</h3>
+                <button class="close-time-modal" id="closeTimeModal">×</button>
+            </div>
+            <div class="universal-time-body">
+                <div class="time-columns">
+                    <div class="time-column">
+                        <div class="time-column-label">Hour</div>
+                        <div class="time-scroll" id="hourScroll"></div>
+                    </div>
+                    <div class="time-separator-col">:</div>
+                    <div class="time-column">
+                        <div class="time-column-label">Minute</div>
+                        <div class="time-scroll" id="minuteScroll"></div>
+                    </div>
+                    <div class="time-column">
+                        <div class="time-column-label">Period</div>
+                        <div class="time-scroll" id="periodScroll"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="universal-time-footer">
+                <button class="time-btn time-btn-cancel" id="timeModalCancel">Cancel</button>
+                <button class="time-btn time-btn-ok" id="timeModalOk">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="notification-sounds.js"></script>
+    <script src="notification-manager.js"></script>
+    <script src="google-config.js" defer></script>
+    <script src="google-calendar-sync.js" defer></script>
+    <script src="script.js" defer></script>
+    
+    <script>
+        if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',hideLoader)}else{hideLoader()}
+        function hideLoader(){const loader=document.getElementById('pageLoader');if(loader){setTimeout(()=>{loader.classList.add('hidden');setTimeout(()=>loader.remove(),300)},100)}}
+        setTimeout(hideLoader,3000);
+    </script>
+    
+    <script>
+        // Display profile picture in header
+        document.addEventListener('DOMContentLoaded', function() {
+            displayProfilePicture('headerProfilePicture', {
+                size: '60px',
+                borderRadius: '50%',
+                defaultIcon: '👤',
+                defaultBg: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+            });
+            
+            // Update when profile picture changes
+            window.addEventListener('profilePhotoUpdated', function() {
+                displayProfilePicture('headerProfilePicture', {
+                    size: '60px',
+                    borderRadius: '50%',
+                    defaultIcon: '👤',
+                    defaultBg: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+                });
+            });
+        });
+    </script>
+</body>
+</html>

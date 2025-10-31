@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Events - Daylist</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            padding: 20px;
+            background: #1a1a2e;
+            color: #e0e0e0;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #16213e;
+            padding: 30px;
+            border-radius: 12px;
+        }
+        h1 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+        .event {
+            background: #0f3460;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #4CAF50;
+        }
+        .event-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+        .event-detail {
+            font-size: 14px;
+            color: #b0b0b0;
+            margin: 4px 0;
+        }
+        .event-detail strong {
+            color: #4CAF50;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px 10px 0;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .clear-btn {
+            background: #f44336;
+        }
+        .clear-btn:hover {
+            background: #da190b;
+        }
+        .sync-btn {
+            background: #2196F3;
+        }
+        .sync-btn:hover {
+            background: #0b7dda;
+        }
+        pre {
+            background: #0a0e1a;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .empty {
+            text-align: center;
+            color: #666;
+            padding: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Event Debug Tool</h1>
+        
+        <div style="margin-bottom: 20px;">
+            <button onclick="loadEvents()">🔄 Refresh Events</button>
+            <button onclick="clearEvents()" class="clear-btn">🗑️ Clear All Events</button>
+            <button onclick="window.location.href='settings.html'" class="sync-btn">⚙️ Go to Settings</button>
+            <button onclick="window.location.href='calendar.html'" class="sync-btn">📅 Go to Calendar</button>
+        </div>
+
+        <h2>📅 Events in Database</h2>
+        <div id="eventsList"></div>
+
+        <h2 style="margin-top: 40px;">💾 Raw JSON Data</h2>
+        <pre id="rawData"></pre>
+    </div>
+
+    <script>
+        function loadEvents() {
+            const events = JSON.parse(localStorage.getItem('events') || '[]');
+            const eventsList = document.getElementById('eventsList');
+            const rawData = document.getElementById('rawData');
+
+            if (events.length === 0) {
+                eventsList.innerHTML = '<div class="empty">No events found. Please sync with Google Calendar.</div>';
+                rawData.textContent = '[]';
+                return;
+            }
+
+            // Display formatted events
+            let html = `<p style="color: #4CAF50; margin-bottom: 15px;">Found ${events.length} event(s)</p>`;
+            
+            events.forEach((event, index) => {
+                html += `
+                    <div class="event">
+                        <div class="event-title">${event.title || 'Untitled'}</div>
+                        <div class="event-detail"><strong>Date:</strong> ${event.date || 'N/A'}</div>
+                        <div class="event-detail"><strong>Time:</strong> ${event.time || 'Not set'}</div>
+                        <div class="event-detail"><strong>Type:</strong> ${event.type || 'N/A'} ${event.typeIcon || ''}</div>
+                        <div class="event-detail"><strong>Description:</strong> ${event.description || 'None'}</div>
+                        <div class="event-detail"><strong>Google Event ID:</strong> ${event.googleEventId || 'Not synced'}</div>
+                        <div class="event-detail"><strong>Synced:</strong> ${event.syncedWithGoogle ? '✅ Yes' : '❌ No'}</div>
+                    </div>
+                `;
+            });
+
+            eventsList.innerHTML = html;
+
+            // Display raw JSON
+            rawData.textContent = JSON.stringify(events, null, 2);
+        }
+
+        function clearEvents() {
+            if (confirm('⚠️ This will delete ALL events from localStorage. Are you sure?')) {
+                localStorage.removeItem('events');
+                alert('✅ All events cleared! Now go to Settings and sync again.');
+                loadEvents();
+            }
+        }
+
+        // Load on page load
+        loadEvents();
+    </script>
+</body>
+</html>

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daylist - Courses</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Manage your courses - Daylist">
+    <meta name="theme-color" content="#4CAF50">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="/manifest.json">
+    
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/logo/ios/32.png">
+    <link rel="apple-touch-icon" href="/logo/ios/180.png">
+    
+    <link rel="stylesheet" href="styles.css">
+    
+    <style>
+        /* Critical CSS for loading screen */
+        .page-loader{position:fixed;top:0;left:0;width:100%;height:100%;background:var(--bg-primary,#f5f5f5);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99999;transition:opacity .3s ease}.page-loader.hidden{opacity:0;pointer-events:none}.loader-spinner{width:50px;height:50px;border:4px solid rgba(76,175,80,.2);border-top-color:#4CAF50;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.loader-text{margin-top:20px;color:#666;font-size:14px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}[data-theme="dark"] .page-loader{background:var(--bg-primary,#1a1a1a)}[data-theme="dark"] .loader-text{color:#aaa}
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="page-loader" id="pageLoader">
+        <div class="loader-spinner"></div>
+        <div class="loader-text">Loading Courses...</div>
+    </div>
+    
+    <div class="container">
+        <!-- Header -->
+        <header class="header courses-header">
+            <h1>Courses</h1>
+            <button class="add-course-btn" id="addCourseBtn"></button>
+        </header>
+
+        <!-- Search Bar -->
+        <div class="search-container">
+            <input type="text" class="search-input" id="courseSearch" placeholder="🔍 Search courses...">
+        </div>
+
+        <!-- Course Folders Grid -->
+        <div class="courses-grid" id="coursesGrid">
+            <div class="empty-courses-state">
+                <div class="empty-icon">📚</div>
+                <p>No courses yet. Click + to add your first course!</p>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="index.html" class="nav-item">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label">Home</span>
+            </a>
+            <a href="courses.html" class="nav-item active">
+                <span class="nav-icon">📁</span>
+                <span class="nav-label">Courses</span>
+            </a>
+            <a href="calendar.html" class="nav-item">
+                <span class="nav-icon">📅</span>
+                <span class="nav-label">Calendar</span>
+            </a>
+            <a href="schedule.html" class="nav-item">
+                <span class="nav-icon">🗓️</span>
+                <span class="nav-label">Schedule</span>
+            </a>
+            <a href="notes.html" class="nav-item">
+                <span class="nav-icon">📝</span>
+                <span class="nav-label">Notes</span>
+            </a>
+            <a href="statistics.html" class="nav-item">
+                <span class="nav-icon">📊</span>
+                <span class="nav-label">Stats</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-label">Settings</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Course Details Modal -->
+    <div class="modal" id="courseDetailsModal" style="display: none;">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2 id="detailsCourseName">Course Details</h2>
+                <button class="close-modal-btn" id="closeCourseDetailsBtn">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="course-details-section">
+                    <div class="detail-item">
+                        <span class="detail-label">📚 Course Name:</span>
+                        <span class="detail-value" id="detailsCourseNameValue"></span>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <span class="detail-label">🕐 Meeting Times:</span>
+                        <div class="detail-value" id="detailsMeetingTimes"></div>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <span class="detail-label">📋 Course Type:</span>
+                        <span class="detail-value" id="detailsCourseType"></span>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <span class="detail-label">👨‍🏫 Instructor:</span>
+                        <span class="detail-value" id="detailsInstructor"></span>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <span class="detail-label">📍 Location:</span>
+                        <span class="detail-value" id="detailsLocation"></span>
+                    </div>
+                    
+                    <div class="detail-item">
+                        <span class="detail-label">🎨 Color:</span>
+                        <div class="detail-value">
+                            <div class="color-preview-box" id="detailsColorPreview"></div>
+                            <span id="detailsColorHex"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-buttons">
+                <button class="btn-edit" id="editCourseBtn">Edit Course</button>
+                <button class="btn-delete" id="deleteCourseBtn">Delete Course</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Course Confirmation Modal -->
+    <div class="modal" id="deleteCourseModal" style="display: none;">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-header">
+                <h2>Delete Course</h2>
+                <button class="close-modal-btn" id="closeDeleteCourseModalBtn">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <p style="font-size: 16px; color: var(--text-primary); margin: 20px 0; line-height: 1.6;">
+                    Are you sure you want to delete <strong id="deleteCourseNameText"></strong>?
+                </p>
+                <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 12px; border-radius: 6px; margin: 15px 0;">
+                    <p style="margin: 0; font-size: 14px; color: #856404;">
+                        ⚠️ This action cannot be undone.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="modal-buttons">
+                <button class="cancel-btn" id="cancelDeleteCourseBtn">Cancel</button>
+                <button class="btn-delete" id="confirmDeleteCourseBtn">Delete Course</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Adding Course -->
+    <div class="modal" id="courseModal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>Add Item</h3>
+                <button class="modal-close" id="closeModalBtn">✕</button>
+            </div>
+            
+            <!-- Course Form -->
+            <div class="tab-content" id="courseTab">
+                <div class="form-group">
+                    <label>Course Title</label>
+                    <input type="text" id="courseInput" placeholder="required" class="form-input">
+                </div>
+                
+                <div class="form-group">
+                    <label>Course Image (optional)</label>
+                    <div class="image-upload-section">
+                        <input type="file" id="courseImageInput" accept="image/*" style="display: none;">
+                        <button type="button" class="image-upload-btn" id="uploadImageBtn">
+                            📷 Upload Custom Image
+                        </button>
+                        <div class="image-preview" id="courseImagePreview" style="display: none;">
+                            <img id="previewImg" style="max-width: 100%; max-height: 150px; border-radius: 8px; margin-top: 10px;">
+                            <button type="button" class="remove-image-btn" id="removeImageBtn">Remove Image</button>
+                        </div>
+                        <p class="image-hint">Leave empty to use a random book emoji with your chosen color</p>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Color</label>
+                    <div class="color-picker-input">
+                        <button class="color-picker-btn" id="colorPickerBtn">
+                            <span class="color-preview" id="colorPreview"></span>
+                            <span id="colorHex">#FFE37D</span>
+                        </button>
+                        <div class="color-picker-dropdown" id="colorPickerDropdown">
+                            <div class="color-option" data-color="#FFE4E1" style="background-color: #FFE4E1;"></div>
+                            <div class="color-option" data-color="#FFD1DC" style="background-color: #FFD1DC;"></div>
+                            <div class="color-option" data-color="#FFDAB9" style="background-color: #FFDAB9;"></div>
+                            <div class="color-option selected" data-color="#FFE37D" style="background-color: #FFE37D;"></div>
+                            <div class="color-option" data-color="#E6F3FF" style="background-color: #E6F3FF;"></div>
+                            <div class="color-option" data-color="#D4F1F4" style="background-color: #D4F1F4;"></div>
+                            <div class="color-option" data-color="#D5F4E6" style="background-color: #D5F4E6;"></div>
+                            <div class="color-option" data-color="#E1FFE1" style="background-color: #E1FFE1;"></div>
+                            <div class="color-option" data-color="#F0E6FF" style="background-color: #F0E6FF;"></div>
+                            <div class="color-option" data-color="#FFE6F0" style="background-color: #FFE6F0;"></div>
+                            <div class="color-option" data-color="#FFF4E6" style="background-color: #FFF4E6;"></div>
+                            <div class="color-option" data-color="#E8F5E9" style="background-color: #E8F5E9;"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="meetingTimesContainer">
+                    <div class="meeting-section">
+                        <div class="meeting-header">Meeting Time 1</div>
+                        
+                        <div class="days-selector">
+                            <label class="day-checkbox">
+                                <input type="checkbox" value="Mon">
+                                <span>Mon</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" value="Tue">
+                                <span>Tue</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" value="Wed">
+                                <span>Wed</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" value="Thu">
+                                <span>Thu</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" value="Fri">
+                                <span>Fri</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" value="Sat">
+                                <span>Sat</span>
+                            </label>
+                            <label class="day-checkbox">
+                                <input type="checkbox" value="Sun">
+                                <span>Sun</span>
+                            </label>
+                        </div>
+                        
+                        <div class="time-inputs">
+                            <div class="time-input-group">
+                                <label>Start Time</label>
+                                <div class="time-picker">
+                                    <input type="text" id="startHour" maxlength="2" placeholder="12" class="time-input">
+                                    <span>:</span>
+                                    <input type="text" id="startMinute" maxlength="2" placeholder="00" class="time-input">
+                                    <button class="am-pm-btn active" data-period="AM">AM</button>
+                                    <button class="am-pm-btn" data-period="PM">PM</button>
+                                </div>
+                            </div>
+                            
+                            <div class="time-input-group">
+                                <label>End Time</label>
+                                <div class="time-picker">
+                                    <input type="text" id="endHour" maxlength="2" placeholder="12" class="time-input">
+                                    <span>:</span>
+                                    <input type="text" id="endMinute" maxlength="2" placeholder="00" class="time-input">
+                                    <button class="am-pm-btn active" data-period="AM">AM</button>
+                                    <button class="am-pm-btn" data-period="PM">PM</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button type="button" class="add-another-btn" id="addAnotherMeetingBtn">+ Add Another Meeting Time</button>
+                
+                <div class="form-group">
+                    <label>Course Type</label>
+                    <input type="text" id="courseType" placeholder="optional (ex. Lab)" class="form-input">
+                </div>
+                
+                <div class="form-group">
+                    <label>Instructor</label>
+                    <input type="text" id="instructor" placeholder="optional" class="form-input">
+                </div>
+                
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="location" placeholder="optional" class="form-input">
+                </div>
+                
+                <button class="btn-add-full" id="confirmAddCourseBtn">Add Course</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js" defer></script>
+    <script>
+        // Hide loader when page is ready
+        if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',hideLoader)}else{hideLoader()}
+        function hideLoader(){const loader=document.getElementById('pageLoader');if(loader){setTimeout(()=>{loader.classList.add('hidden');setTimeout(()=>loader.remove(),300)},100)}}
+        setTimeout(hideLoader,3000);
+        
+        // Course image upload handling
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadImageBtn = document.getElementById('uploadImageBtn');
+            const courseImageInput = document.getElementById('courseImageInput');
+            const courseImagePreview = document.getElementById('courseImagePreview');
+            const previewImg = document.getElementById('previewImg');
+            const removeImageBtn = document.getElementById('removeImageBtn');
+            let courseImageData = null;
+            
+            if (uploadImageBtn && courseImageInput) {
+                uploadImageBtn.addEventListener('click', () => {
+                    courseImageInput.click();
+                });
+                
+                courseImageInput.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file && file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = function(event) {
+                            courseImageData = event.target.result;
+                            previewImg.src = courseImageData;
+                            courseImagePreview.style.display = 'block';
+                            uploadImageBtn.textContent = '📷 Change Image';
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+                
+                if (removeImageBtn) {
+                    removeImageBtn.addEventListener('click', () => {
+                        courseImageData = null;
+                        courseImagePreview.style.display = 'none';
+                        courseImageInput.value = '';
+                        uploadImageBtn.textContent = '📷 Upload Custom Image';
+                    });
+                }
+                
+                // Expose courseImageData to global scope for use in addCourse
+                window.getCourseImageData = () => courseImageData;
+                window.clearCourseImageData = () => {
+                    courseImageData = null;
+                    courseImagePreview.style.display = 'none';
+                    courseImageInput.value = '';
+                    uploadImageBtn.textContent = '📷 Upload Custom Image';
+                };
+            }
+        });
+    </script>
+</body>
+</html>

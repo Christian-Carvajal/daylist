@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notification Settings - Daylist</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Configure notification settings - Daylist">
+    <meta name="theme-color" content="#4CAF50">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="/manifest.json">
+    
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/logo/ios/32.png">
+    <link rel="apple-touch-icon" href="/logo/ios/180.png">
+    
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .notification-settings-container {
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .settings-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .settings-header h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .settings-header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .permission-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .permission-card h2 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .permission-card p {
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .permission-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4CAF50;
+        }
+
+        .status-indicator.denied {
+            background: #f44336;
+        }
+
+        .btn-enable {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-enable:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255,255,255,0.3);
+        }
+
+        .settings-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .settings-section h3 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-info {
+            flex: 1;
+        }
+
+        .setting-info label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+            cursor: pointer;
+        }
+
+        .setting-info p {
+            font-size: 13px;
+            color: #666;
+            margin: 0;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 30px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #4CAF50;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+
+        .sound-picker {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .sound-option {
+            background: #f5f5f5;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .sound-option:hover {
+            background: #e8f5e9;
+            border-color: #4CAF50;
+        }
+
+        .sound-option.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .sound-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .sound-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .btn-test-sound {
+            background: #f5f5f5;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 8px 15px;
+            margin-top: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-test-sound:hover {
+            background: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+        }
+
+        .reminder-time-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .reminder-time-input input {
+            width: 80px;
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .reminder-time-input span {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .notification-history {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .history-item h4 {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .history-item p {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .history-timestamp {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .empty-history {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .btn-clear-history {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <button onclick="window.location.href='settings.html'" style="background: none; border: none; font-size: 24px; cursor: pointer;">←</button>
+            <h1>Notifications</h1>
+            <div></div>
+        </header>
+
+        <div class="notification-settings-container">
+            <div class="settings-header">
+                <h1>🔔 Notification Settings</h1>
+                <p>Manage how and when you receive task reminders</p>
+            </div>
+
+            <!-- Permission Card -->
+            <div class="permission-card" id="permissionCard">
+                <h2>Enable Push Notifications</h2>
+                <p>Get timely reminders for your tasks, even when the app is closed</p>
+                <div class="permission-status" id="permissionStatus">
+                    <div class="status-indicator denied"></div>
+                    <span>Notifications Disabled</span>
+                </div>
+                <button class="btn-enable" id="btnEnableNotifications">Enable Notifications</button>
+            </div>
+
+            <!-- Notification Settings -->
+            <div class="settings-section" id="notificationSettings" style="display: none;">
+                <h3>⚙️ General Settings</h3>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <label for="toggleSound">Sound Enabled</label>
+                        <p>Play a sound when notifications appear</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggleSound" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <label for="toggleVibrate">Vibration</label>
+                        <p>Vibrate device when notifications appear</p>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggleVibrate" checked>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <label>Test Notification</label>
+                        <p>See how your notifications will look and sound</p>
+                    </div>
+                    <button class="btn-test-sound" onclick="testNotification()">Send Test</button>
+                </div>
+            </div>
+
+            <!-- Sound Selection -->
+            <div class="settings-section" id="soundSettings" style="display: none;">
+                <h3>🎵 Notification Sound</h3>
+                <p style="color: #666; font-size: 14px; margin-bottom: 15px;">Choose the sound that plays with notifications</p>
+                
+                <div class="sound-picker" id="soundPicker">
+                    <!-- Sounds will be populated here -->
+                </div>
+            </div>
+
+            <!-- Reminder Times -->
+            <div class="settings-section" id="reminderSettings" style="display: none;">
+                <h3>⏰ Reminder Times</h3>
+                <p style="color: #666; font-size: 14px; margin-bottom: 15px;">Set how early you want to be reminded based on task priority</p>
+                
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <label>🟢 Low Priority</label>
+                        <p>Tasks with low priority</p>
+                    </div>
+                    <div class="reminder-time-input">
+                        <input type="number" id="lowPriorityTime" min="5" max="1440" value="60">
+                        <span>minutes before</span>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <label>🟡 Medium Priority</label>
+                        <p>Tasks with medium priority</p>
+                    </div>
+                    <div class="reminder-time-input">
+                        <input type="number" id="mediumPriorityTime" min="5" max="1440" value="180">
+                        <span>minutes before</span>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <label>🔴 High Priority</label>
+                        <p>Tasks with high priority</p>
+                    </div>
+                    <div class="reminder-time-input">
+                        <input type="number" id="highPriorityTime" min="5" max="1440" value="360">
+                        <span>minutes before</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notification History -->
+            <div class="settings-section" id="historySection" style="display: none;">
+                <h3>📜 Notification History</h3>
+                <div class="notification-history" id="notificationHistory">
+                    <!-- History will be populated here -->
+                </div>
+                <button class="btn-clear-history" onclick="clearNotificationHistory()">Clear History</button>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="index.html" class="nav-item">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label">Home</span>
+            </a>
+            <a href="courses.html" class="nav-item">
+                <span class="nav-icon">📚</span>
+                <span class="nav-label">Courses</span>
+            </a>
+            <a href="schedule.html" class="nav-item">
+                <span class="nav-icon">📅</span>
+                <span class="nav-label">Schedule</span>
+            </a>
+            <a href="calendar.html" class="nav-item">
+                <span class="nav-icon">🗓️</span>
+                <span class="nav-label">Calendar</span>
+            </a>
+            <a href="statistics.html" class="nav-item">
+                <span class="nav-icon">📊</span>
+                <span class="nav-label">Stats</span>
+            </a>
+            <a href="settings.html" class="nav-item active">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-label">Settings</span>
+            </a>
+        </nav>
+    </div>
+
+    <script src="notification-sounds.js"></script>
+    <script src="notification-manager.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Initialize notification settings page
+        async function initNotificationSettings() {
+            const permission = notificationManager.permission;
+            const settings = notificationManager.notificationSettings;
+            
+            // Update UI based on permission
+            updatePermissionUI(permission);
+            
+            if (permission === 'granted' && settings.enabled) {
+                showSettingsSections();
+                loadSettings();
+                populateSoundPicker();
+                loadNotificationHistory();
+            }
+            
+            // Setup event listeners
+            setupEventListeners();
+        }
+
+        function updatePermissionUI(permission) {
+            const statusDiv = document.getElementById('permissionStatus');
+            const indicator = statusDiv.querySelector('.status-indicator');
+            const statusText = statusDiv.querySelector('span');
+            const btn = document.getElementById('btnEnableNotifications');
+            
+            if (permission === 'granted' && notificationManager.notificationSettings.enabled) {
+                indicator.classList.remove('denied');
+                statusText.textContent = 'Notifications Enabled';
+                btn.textContent = 'Disable Notifications';
+                btn.onclick = disableNotifications;
+            } else {
+                indicator.classList.add('denied');
+                statusText.textContent = 'Notifications Disabled';
+                btn.textContent = 'Enable Notifications';
+                btn.onclick = enableNotifications;
+            }
+        }
+
+        function showSettingsSections() {
+            document.getElementById('notificationSettings').style.display = 'block';
+            document.getElementById('soundSettings').style.display = 'block';
+            document.getElementById('reminderSettings').style.display = 'block';
+            document.getElementById('historySection').style.display = 'block';
+        }
+
+        function hideSettingsSections() {
+            document.getElementById('notificationSettings').style.display = 'none';
+            document.getElementById('soundSettings').style.display = 'none';
+            document.getElementById('reminderSettings').style.display = 'none';
+            document.getElementById('historySection').style.display = 'none';
+        }
+
+        async function enableNotifications() {
+            const enabled = await notificationManager.enable();
+            if (enabled) {
+                updatePermissionUI('granted');
+                showSettingsSections();
+                populateSoundPicker();
+                loadNotificationHistory();
+            }
+        }
+
+        function disableNotifications() {
+            notificationManager.disable();
+            updatePermissionUI('denied');
+            hideSettingsSections();
+        }
+
+        function loadSettings() {
+            const settings = notificationManager.notificationSettings;
+            
+            document.getElementById('toggleSound').checked = settings.soundEnabled;
+            document.getElementById('toggleVibrate').checked = settings.vibrate;
+            document.getElementById('lowPriorityTime').value = settings.reminderTimes.low;
+            document.getElementById('mediumPriorityTime').value = settings.reminderTimes.medium;
+            document.getElementById('highPriorityTime').value = settings.reminderTimes.high;
+        }
+
+        function populateSoundPicker() {
+            const sounds = notificationSounds.getAllSounds();
+            const picker = document.getElementById('soundPicker');
+            const currentSound = notificationManager.notificationSettings.sound;
+            
+            picker.innerHTML = '';
+            
+            Object.keys(sounds).forEach(soundKey => {
+                const sound = sounds[soundKey];
+                const option = document.createElement('div');
+                option.className = 'sound-option' + (currentSound === soundKey ? ' active' : '');
+                option.innerHTML = `
+                    <div class="sound-icon">${sound.icon}</div>
+                    <div class="sound-name">${sound.name}</div>
+                    <button class="btn-test-sound" onclick="testSound('${soundKey}'); event.stopPropagation();">Test</button>
+                `;
+                option.onclick = () => selectSound(soundKey);
+                picker.appendChild(option);
+            });
+        }
+
+        function selectSound(soundKey) {
+            notificationManager.saveSettings({ sound: soundKey });
+            populateSoundPicker();
+            toast.success(`Sound changed to ${notificationSounds.getAllSounds()[soundKey].name}`);
+        }
+
+        function testSound(soundKey) {
+            notificationSounds.play(soundKey);
+        }
+
+        function testNotification() {
+            const currentSound = notificationManager.notificationSettings.sound;
+            notificationManager.testNotification(currentSound);
+        }
+
+        function loadNotificationHistory() {
+            const history = notificationManager.getNotificationHistory();
+            const container = document.getElementById('notificationHistory');
+            
+            if (history.length === 0) {
+                container.innerHTML = '<div class="empty-history">No notifications yet</div>';
+                return;
+            }
+            
+            container.innerHTML = history.map(item => `
+                <div class="history-item">
+                    <h4>${item.title}</h4>
+                    <p>${item.body}</p>
+                    <span class="history-timestamp">${new Date(item.timestamp).toLocaleString()}</span>
+                </div>
+            `).join('');
+        }
+
+        function clearNotificationHistory() {
+            if (confirm('Are you sure you want to clear notification history?')) {
+                notificationManager.clearHistory();
+                loadNotificationHistory();
+            }
+        }
+
+        function setupEventListeners() {
+            document.getElementById('toggleSound').addEventListener('change', (e) => {
+                notificationManager.saveSettings({ soundEnabled: e.target.checked });
+            });
+            
+            document.getElementById('toggleVibrate').addEventListener('change', (e) => {
+                notificationManager.saveSettings({ vibrate: e.target.checked });
+            });
+            
+            ['lowPriorityTime', 'mediumPriorityTime', 'highPriorityTime'].forEach(id => {
+                document.getElementById(id).addEventListener('change', (e) => {
+                    const priority = id.replace('PriorityTime', '');
+                    const reminderTimes = notificationManager.notificationSettings.reminderTimes;
+                    reminderTimes[priority] = parseInt(e.target.value);
+                    notificationManager.saveSettings({ reminderTimes });
+                    toast.success('Reminder time updated');
+                });
+            });
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', initNotificationSettings);
+
+        // Handle direct navigation to specific sections via hash
+        window.addEventListener('load', function() {
+            const hash = window.location.hash;
+            if (hash === '#soundSettings' || hash === '#reminderSettings') {
+                const section = document.querySelector(hash);
+                if (section) {
+                    // Enable notifications first if not already enabled
+                    if (notificationManager.permission !== 'granted') {
+                        enableNotifications().then(() => {
+                            // Show the section and scroll to it
+                            section.style.display = 'block';
+                            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        });
+                    } else {
+                        // Show the section and scroll to it
+                        section.style.display = 'block';
+                        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                }
+            }
+        });
+    </script>
+    `<!-- Auto-hide Bottom Navigation Script -->`
+    `<script>`
+        (function() {
+            const bottomNav = document.querySelector('.bottom-nav');
+            if (!bottomNav) return;
+            
+            let hideTimeout;
+            document.addEventListener('mousemove', (e) => {
+                const windowHeight = window.innerHeight;
+                const mouseY = e.clientY;
+                
+                if (windowHeight - mouseY < 100) {
+                    bottomNav.classList.add('show');
+                    clearTimeout(hideTimeout);
+                } else {
+                    clearTimeout(hideTimeout);
+                    hideTimeout = setTimeout(() => {
+                        bottomNav.classList.remove('show');
+                    }, 500);
+                }
+            });
+        })();
+    `</script>`
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daylist - Class Schedule</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="View your class schedule - Daylist">
+    <meta name="theme-color" content="#4CAF50">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="manifest" href="/manifest.json">
+    
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/logo/ios/32.png">
+    <link rel="apple-touch-icon" href="/logo/ios/180.png">
+    
+    <link rel="stylesheet" href="styles.css">
+    
+    <style>
+        .page-loader{position:fixed;top:0;left:0;width:100%;height:100%;background:var(--bg-primary,#f5f5f5);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99999;transition:opacity .3s ease}.page-loader.hidden{opacity:0;pointer-events:none}.loader-spinner{width:50px;height:50px;border:4px solid rgba(76,175,80,.2);border-top-color:#4CAF50;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.loader-text{margin-top:20px;color:#666;font-size:14px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}[data-theme="dark"] .page-loader{background:var(--bg-primary,#1a1a1a)}[data-theme="dark"] .loader-text{color:#aaa}
+    </style>
+</head>
+<body>
+    <div class="page-loader" id="pageLoader">
+        <div class="loader-spinner"></div>
+        <div class="loader-text">Loading Schedule...</div>
+    </div>
+    
+    <div class="container">
+        <!-- Header -->
+        <header class="header schedule-header">
+            <h1>Class Schedule</h1>
+            <p class="schedule-date" id="scheduleDate">Loading...</p>
+            <button class="add-class-btn" id="addClassBtn"></button>
+        </header>
+
+        <!-- Featured Class Card -->
+        <div class="featured-class-card" id="featuredClassCard" style="display: none;">
+            <div class="class-image">
+                <div class="class-image-placeholder" style="width: 150px; height: 100px; background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 14px; border-radius: 8px;">CLASS</div>
+            </div>
+            <div class="class-details">
+                <div class="class-label">UPCOMING</div>
+                <div class="class-time-display">
+                    <span class="time-number">--</span>
+                    <span class="time-separator">:</span>
+                    <span class="time-number">--</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weekly Schedule -->
+        <div class="schedule-view-toggle">
+            <button class="view-toggle-btn active" data-view="grid">📅 Timetable</button>
+            <button class="view-toggle-btn" data-view="list">📋 List</button>
+        </div>
+
+        <div class="week-schedule" id="gridView">
+            <div class="empty-schedule-state">
+                <div class="empty-icon">📖</div>
+                <p>No classes scheduled yet. Click + to add your first class!</p>
+            </div>
+        </div>
+
+        <div class="week-schedule-list" id="listView" style="display: none;">
+            <div class="empty-schedule-state">
+                <div class="empty-icon">📖</div>
+                <p>No classes scheduled yet. Click + to add your first class!</p>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="index.html" class="nav-item">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label">Home</span>
+            </a>
+            <a href="courses.html" class="nav-item">
+                <span class="nav-icon">📁</span>
+                <span class="nav-label">Courses</span>
+            </a>
+            <a href="calendar.html" class="nav-item">
+                <span class="nav-icon">📅</span>
+                <span class="nav-label">Calendar</span>
+            </a>
+            <a href="schedule.html" class="nav-item active">
+                <span class="nav-icon">🗓️</span>
+                <span class="nav-label">Schedule</span>
+            </a>
+            <a href="notes.html" class="nav-item">
+                <span class="nav-icon">📝</span>
+                <span class="nav-label">Notes</span>
+            </a>
+            <a href="statistics.html" class="nav-item">
+                <span class="nav-icon">📊</span>
+                <span class="nav-label">Stats</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-label">Settings</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Add Class Modal -->
+    <div id="addClassModal" class="class-modal">
+        <div class="class-modal-content">
+            <div class="class-modal-header">
+                <h2>Add New Class</h2>
+                <button class="close-modal-btn" id="closeClassModal">&times;</button>
+            </div>
+            <form id="addClassForm" class="class-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="subjectCode">Subject Code</label>
+                        <input type="text" id="subjectCode" placeholder="e.g., BSCS 2103" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="subjectName">Subject Name</label>
+                        <input type="text" id="subjectName" placeholder="e.g., Computer Organization with Assembly Language" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="classType">Class Type</label>
+                        <select id="classType" required>
+                            <option value="Lec">Lecture</option>
+                            <option value="Lab">Laboratory</option>
+                            <option value="GE">General Education Curriculum</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="scheduleDay">Schedule Day</label>
+                        <select id="scheduleDay" required>
+                            <option value="M">Monday</option>
+                            <option value="T">Tuesday</option>
+                            <option value="W">Wednesday</option>
+                            <option value="TH">Thursday</option>
+                            <option value="F">Friday</option>
+                            <option value="SAT">Saturday</option>
+                            <option value="SUN">Sunday</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="startTime">Start Time</label>
+                        <input type="time" id="startTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="endTime">End Time</label>
+                        <input type="time" id="endTime" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="sectionRoom">Section & Room #</label>
+                        <input type="text" id="sectionRoom" placeholder="e.g., 9406-AY125/VR-CCS" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group form-group-fourths">
+                        <label for="gecUnits">GEC Units</label>
+                        <input type="number" id="gecUnits" step="0.5" min="0" placeholder="0.0 (optional)">
+                    </div>
+                    <div class="form-group form-group-fourths">
+                        <label for="lecUnits">Lec Units</label>
+                        <input type="number" id="lecUnits" step="0.5" min="0" placeholder="0.0 (optional)">
+                    </div>
+                    <div class="form-group form-group-fourths">
+                        <label for="labUnits">Lab Units</label>
+                        <input type="number" id="labUnits" step="0.5" min="0" placeholder="0.0 (optional)">
+                    </div>
+                    <div class="form-group form-group-fourths">
+                        <label for="totalUnits">Total Units</label>
+                        <input type="number" id="totalUnits" step="0.5" min="0" placeholder="0.0" readonly>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" id="cancelClassBtn">Cancel</button>
+                    <button type="submit" class="btn-submit">Add Class</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Class Details Modal -->
+    <div id="classDetailsModal" class="class-modal">
+        <div class="class-modal-content class-details-modal">
+            <div class="class-modal-header">
+                <h2>Class Details</h2>
+                <button class="close-modal-btn" id="closeDetailsModal">&times;</button>
+            </div>
+            <div class="class-details-body">
+                <div class="detail-item">
+                    <span class="detail-label">Subject Code</span>
+                    <span class="detail-value" id="detailSubjectCode">-</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Subject Name</span>
+                    <span class="detail-value" id="detailSubjectName">-</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Class Type</span>
+                    <span class="detail-value" id="detailClassType">-</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Schedule Day</span>
+                    <span class="detail-value" id="detailScheduleDay">-</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Time</span>
+                    <span class="detail-value" id="detailTime">-</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Section & Room</span>
+                    <span class="detail-value" id="detailSectionRoom">-</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">GEC Units</span>
+                    <span class="detail-value" id="detailGecUnits">-</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Lec Units</span>
+                    <span class="detail-value" id="detailLecUnits">-</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Lab Units</span>
+                    <span class="detail-value" id="detailLabUnits">-</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Total Units</span>
+                    <span class="detail-value detail-total" id="detailTotalUnits">-</span>
+                </div>
+            </div>
+            <div class="class-details-actions">
+                <button class="btn-edit" id="editClassBtn">Edit Class</button>
+                <button class="btn-delete-full" id="deleteClassBtn">Delete Class</button>
+                <button class="btn-close" id="closeDetailsBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js" defer></script>
+    <script>
+        if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',hideLoader)}else{hideLoader()}
+        function hideLoader(){const loader=document.getElementById('pageLoader');if(loader){setTimeout(()=>{loader.classList.add('hidden');setTimeout(()=>loader.remove(),300)},100)}}
+        setTimeout(hideLoader,3000);
+    </script>
+</body>
+</html>

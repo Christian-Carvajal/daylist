@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alarm System Test - Daylist</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .test-container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+        }
+        
+        .test-section h3 {
+            margin-top: 0;
+            color: #4CAF50;
+        }
+        
+        .test-btn {
+            padding: 12px 24px;
+            margin: 5px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        
+        .test-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .test-btn.alarm {
+            background: #f44336;
+        }
+        
+        .test-btn.success {
+            background: #4CAF50;
+        }
+        
+        .test-output {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .status.enabled {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .status.disabled {
+            background: #f44336;
+            color: white;
+        }
+        
+        .task-creator {
+            display: grid;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .task-creator input,
+        .task-creator select {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>⏰ Alarm System Test Page</h1>
+            <p>Test all alarm and notification features</p>
+        </header>
+
+        <div class="test-container">
+            <!-- Notification Status -->
+            <div class="test-section">
+                <h3>📱 Notification Status</h3>
+                <p>
+                    Permission: <span class="status" id="permissionStatus">Checking...</span>
+                </p>
+                <p>
+                    Notifications: <span class="status" id="notificationsStatus">Checking...</span>
+                </p>
+                <button class="test-btn" onclick="requestPermission()">Request Permission</button>
+                <button class="test-btn" onclick="checkStatus()">Refresh Status</button>
+            </div>
+
+            <!-- Sound Tests -->
+            <div class="test-section">
+                <h3>🔊 Test Sounds</h3>
+                <button class="test-btn" onclick="testSound('alarm')">🚨 Alarm Sound</button>
+                <button class="test-btn" onclick="testSound('bell')">🔔 Bell</button>
+                <button class="test-btn" onclick="testSound('urgent')">⚠️ Urgent</button>
+                <button class="test-btn" onclick="testSound('reminder')">⏰ Reminder</button>
+                <button class="test-btn" onclick="testSound('chime')">🎵 Chime</button>
+            </div>
+
+            <!-- Notification Tests -->
+            <div class="test-section">
+                <h3>📬 Test Notifications</h3>
+                <button class="test-btn" onclick="testNotification()">Send Test Notification</button>
+                <button class="test-btn alarm" onclick="testDueNotification()">⏰ Test Task Due Alarm</button>
+                <button class="test-btn alarm" onclick="testInAppAlarm()">📱 Test In-App Alarm</button>
+            </div>
+
+            <!-- Quick Task Creation -->
+            <div class="test-section">
+                <h3>⚡ Quick Task Test</h3>
+                <p>Create a task that will alarm in the specified time:</p>
+                <div class="task-creator">
+                    <input type="text" id="testTaskText" placeholder="Task description" value="Test alarm task">
+                    <input type="number" id="testTaskSeconds" placeholder="Seconds until alarm" value="30" min="1">
+                    <button class="test-btn success" onclick="createTestTask()">Create Task & Schedule Alarm</button>
+                </div>
+                <div class="test-output" id="taskOutput"></div>
+            </div>
+
+            <!-- Snooze Test -->
+            <div class="test-section">
+                <h3>😴 Test Snooze Function</h3>
+                <p>Create a task and test snooze (extends deadline by 15 minutes):</p>
+                <input type="number" id="snoozeTaskId" placeholder="Task ID" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px; margin-bottom: 10px;">
+                <button class="test-btn" onclick="testSnooze()">Snooze Task (15 min)</button>
+                <button class="test-btn" onclick="viewTasks()">View All Tasks</button>
+                <div class="test-output" id="snoozeOutput"></div>
+            </div>
+
+            <!-- Console Output -->
+            <div class="test-section">
+                <h3>📝 Console Output</h3>
+                <div class="test-output" id="consoleOutput">Test outputs will appear here...</div>
+                <button class="test-btn" onclick="clearConsole()">Clear Console</button>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="index.html" class="nav-item">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label">Home</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-label">Settings</span>
+            </a>
+        </nav>
+    </div>
+
+    <script src="notification-sounds.js"></script>
+    <script src="notification-manager.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Console output helper
+        function log(message, type = 'info') {
+            const output = document.getElementById('consoleOutput');
+            const timestamp = new Date().toLocaleTimeString();
+            const emoji = type === 'error' ? '❌' : type === 'success' ? '✅' : 'ℹ️';
+            output.innerHTML += `\n[${timestamp}] ${emoji} ${message}`;
+            output.scrollTop = output.scrollHeight;
+            console.log(message);
+        }
+
+        function clearConsole() {
+            document.getElementById('consoleOutput').innerHTML = 'Console cleared...';
+        }
+
+        // Check status
+        async function checkStatus() {
+            const permission = Notification.permission;
+            document.getElementById('permissionStatus').textContent = permission;
+            document.getElementById('permissionStatus').className = `status ${permission === 'granted' ? 'enabled' : 'disabled'}`;
+
+            if (typeof notificationManager !== 'undefined') {
+                const enabled = notificationManager.notificationSettings.enabled;
+                document.getElementById('notificationsStatus').textContent = enabled ? 'Enabled' : 'Disabled';
+                document.getElementById('notificationsStatus').className = `status ${enabled ? 'enabled' : 'disabled'}`;
+            }
+
+            log(`Permission: ${permission}, Notifications: ${notificationManager?.notificationSettings?.enabled ? 'Enabled' : 'Disabled'}`);
+        }
+
+        // Request permission
+        async function requestPermission() {
+            if (typeof notificationManager !== 'undefined') {
+                const granted = await notificationManager.requestPermission();
+                checkStatus();
+                log(granted ? 'Permission granted!' : 'Permission denied', granted ? 'success' : 'error');
+            } else {
+                log('Notification manager not loaded', 'error');
+            }
+        }
+
+        // Test sounds
+        function testSound(soundName) {
+            if (typeof notificationSounds !== 'undefined') {
+                notificationSounds.play(soundName);
+                log(`Playing sound: ${soundName}`, 'success');
+            } else {
+                log('Notification sounds not loaded', 'error');
+            }
+        }
+
+        // Test notification
+        async function testNotification() {
+            if (typeof notificationManager !== 'undefined') {
+                await notificationManager.testNotification('alarm');
+                log('Test notification sent', 'success');
+            } else {
+                log('Notification manager not loaded', 'error');
+            }
+        }
+
+        // Test due notification
+        function testDueNotification() {
+            if (typeof notificationManager !== 'undefined') {
+                const testTask = {
+                    id: Date.now(),
+                    text: 'Test Alarm Task',
+                    date: new Date().toISOString().split('T')[0],
+                    time: new Date().toTimeString().slice(0, 5),
+                    priority: 'high',
+                    notes: 'This is a test alarm notification'
+                };
+                notificationManager.scheduleTaskDueNotification(testTask);
+                log('Task due notification triggered', 'success');
+            } else {
+                log('Notification manager not loaded', 'error');
+            }
+        }
+
+        // Test in-app alarm
+        function testInAppAlarm() {
+            if (typeof notificationManager !== 'undefined') {
+                const testTask = {
+                    id: Date.now(),
+                    text: 'Test In-App Alarm',
+                    date: new Date().toISOString().split('T')[0],
+                    time: new Date().toTimeString().slice(0, 5),
+                    notes: 'This should show an in-app modal with shake animation'
+                };
+                notificationManager.showInAppAlarm(testTask);
+                log('In-app alarm modal shown', 'success');
+            } else {
+                log('Notification manager not loaded', 'error');
+            }
+        }
+
+        // Create test task
+        function createTestTask() {
+            const text = document.getElementById('testTaskText').value;
+            const seconds = parseInt(document.getElementById('testTaskSeconds').value);
+
+            const futureTime = new Date(Date.now() + (seconds * 1000));
+            const date = futureTime.toISOString().split('T')[0];
+            const time = futureTime.toTimeString().slice(0, 5);
+
+            const task = {
+                id: Date.now(),
+                text: text,
+                date: date,
+                time: time,
+                priority: 'high',
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+
+            // Save to localStorage
+            const tasks = JSON.parse(localStorage.getItem('studentPlannerTasks') || '[]');
+            tasks.push(task);
+            localStorage.setItem('studentPlannerTasks', JSON.stringify(tasks));
+
+            const output = document.getElementById('taskOutput');
+            output.innerHTML = `
+✅ Task Created!
+ID: ${task.id}
+Text: ${task.text}
+Due: ${date} at ${time}
+Alarm in: ${seconds} seconds
+
+The alarm should trigger automatically when time is reached.
+            `;
+
+            log(`Created test task: ${task.text} (ID: ${task.id}) - Due in ${seconds}s`, 'success');
+        }
+
+        // Test snooze
+        function testSnooze() {
+            const taskId = document.getElementById('snoozeTaskId').value;
+            if (!taskId) {
+                log('Please enter a task ID', 'error');
+                return;
+            }
+
+            if (typeof notificationManager !== 'undefined') {
+                notificationManager.snoozeNotification(parseInt(taskId), 15);
+                
+                // Show updated task
+                const tasks = JSON.parse(localStorage.getItem('studentPlannerTasks') || '[]');
+                const task = tasks.find(t => t.id === parseInt(taskId));
+                
+                const output = document.getElementById('snoozeOutput');
+                if (task) {
+                    output.innerHTML = `
+✅ Task Snoozed!
+ID: ${task.id}
+Text: ${task.text}
+New Due Time: ${task.date} at ${task.time}
+Snooze Count: ${task.snoozeCount || 1}
+                    `;
+                    log(`Task ${taskId} snoozed`, 'success');
+                } else {
+                    output.innerHTML = `❌ Task not found: ${taskId}`;
+                    log(`Task not found: ${taskId}`, 'error');
+                }
+            }
+        }
+
+        // View all tasks
+        function viewTasks() {
+            const tasks = JSON.parse(localStorage.getItem('studentPlannerTasks') || '[]');
+            const output = document.getElementById('snoozeOutput');
+            
+            if (tasks.length === 0) {
+                output.innerHTML = '📭 No tasks found';
+                log('No tasks in storage');
+            } else {
+                output.innerHTML = tasks.map(t => `
+ID: ${t.id}
+Text: ${t.text}
+Due: ${t.date} ${t.time || 'No time'}
+Completed: ${t.completed ? 'Yes' : 'No'}
+Snoozed: ${t.snoozed ? `Yes (${t.snoozeCount}x)` : 'No'}
+-------------------
+                `).join('\n');
+                log(`Found ${tasks.length} task(s)`);
+            }
+        }
+
+        // Initial status check
+        window.addEventListener('load', () => {
+            checkStatus();
+            log('Test page loaded - Ready for testing!', 'success');
+        });
+    </script>
+</body>
+</html>

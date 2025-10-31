@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notes - Student Planner</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#667eea">
+    
+    <!-- Favicons -->
+    <link rel="icon" type="image/png" sizes="16x16" href="logo/ios/16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="logo/ios/32.png">
+    <link rel="shortcut icon" href="logo/ios/32.png">
+    
+    <style>
+        /* Critical CSS for loading screen */
+        .page-loader{position:fixed;top:0;left:0;width:100%;height:100%;background:var(--bg-primary,#f5f5f5);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99999;transition:opacity .3s ease}.page-loader.hidden{opacity:0;pointer-events:none}.loader-spinner{width:50px;height:50px;border:4px solid rgba(102,126,234,.2);border-top-color:#667eea;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.loader-text{margin-top:20px;color:#666;font-size:14px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}[data-theme="dark"] .page-loader{background:var(--bg-primary,#1a1a1a)}[data-theme="dark"] .loader-text{color:#aaa}
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="page-loader" id="pageLoader">
+        <div class="loader-spinner"></div>
+        <div class="loader-text">Loading Notes...</div>
+    </div>
+    
+    <div class="container">
+        <!-- Header -->
+        <header class="page-header">
+            <h1>📝 Notes</h1>
+            <p class="subtitle">Organize your thoughts and study materials</p>
+        </header>
+
+        <!-- Filter and Search Bar -->
+        <div class="notes-toolbar">
+            <div class="search-box">
+                <input type="text" id="notesSearch" placeholder="🔍 Search notes..." class="search-input">
+            </div>
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="text">Text</button>
+                <button class="filter-btn" data-filter="checklist">Checklist</button>
+                <button class="filter-btn" data-filter="richtext">Rich Text</button>
+                <button class="filter-btn" data-filter="code">Code</button>
+                <button class="btn-add-note-toolbar" id="addNoteBtn">
+                    <span>+</span>
+                    <span>New Note</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Notes Grid -->
+        <div class="notes-grid" id="notesGrid">
+            <!-- Notes will be dynamically inserted here -->
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <div class="empty-icon">📝</div>
+            <h3>No notes yet</h3>
+            <p>Create your first note to get started!</p>
+        </div>
+
+        <!-- Note Type Selection Modal -->
+        <div class="modal" id="noteTypeModal" style="display: none;">
+            <div class="modal-content note-type-modal">
+                <h2>Create New Note</h2>
+                <p class="modal-subtitle">Choose a note type to get started</p>
+                
+                <div class="note-type-grid">
+                    <div class="note-type-card" data-type="text">
+                        <div class="note-type-icon">📄</div>
+                        <h3>Text Note</h3>
+                        <p>Simple text for quick notes and thoughts</p>
+                    </div>
+                    
+                    <div class="note-type-card" data-type="checklist">
+                        <div class="note-type-icon">✅</div>
+                        <h3>Checklist</h3>
+                        <p>Track tasks with checkboxes</p>
+                    </div>
+                    
+                    <div class="note-type-card" data-type="richtext">
+                        <div class="note-type-icon">📝</div>
+                        <h3>Rich Text</h3>
+                        <p>Formatted text with styling options</p>
+                    </div>
+                    
+                    <div class="note-type-card" data-type="code">
+                        <div class="note-type-icon">💻</div>
+                        <h3>Code</h3>
+                        <p>Code snippets with syntax support</p>
+                    </div>
+                </div>
+                
+                <div class="modal-buttons">
+                    <button type="button" class="cancel-btn" id="cancelNoteTypeBtn">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Note Editor Modal -->
+        <div class="modal" id="noteEditorModal" style="display: none;">
+            <div class="modal-content note-editor-modal">
+                <h2 id="editorModalTitle">Create Note</h2>
+                
+                <div class="modal-body">
+                    <!-- Course Selection -->
+                    <div class="form-group">
+                        <label for="noteCourse">Course (Optional)</label>
+                        <select id="noteCourse" class="form-input">
+                            <option value="">No course</option>
+                        </select>
+                    </div>
+
+                    <!-- Title -->
+                    <div class="form-group">
+                        <label for="noteTitle">Title *</label>
+                        <input type="text" id="noteTitle" class="form-input" placeholder="Enter note title..." required>
+                    </div>
+
+                    <!-- Text Note Content -->
+                    <div class="form-group" id="textNoteGroup" style="display: none;">
+                        <label for="textContent">Content</label>
+                        <textarea id="textContent" class="form-textarea" rows="10" placeholder="Write your note here..."></textarea>
+                    </div>
+
+                    <!-- Checklist Content -->
+                    <div class="form-group" id="checklistNoteGroup" style="display: none;">
+                        <label>Checklist Items</label>
+                        <div id="checklistItems" class="checklist-editor">
+                            <!-- Checklist items will be added here -->
+                        </div>
+                        <button type="button" class="btn-add-item" id="addChecklistItemBtn">
+                            + Add Item
+                        </button>
+                    </div>
+
+                    <!-- Rich Text Content -->
+                    <div class="form-group" id="richtextNoteGroup" style="display: none;">
+                        <label>Content</label>
+                        <div class="richtext-toolbar">
+                            <select class="richtext-format-select" id="formatBlock">
+                                <option value="p">Normal</option>
+                                <option value="h1">Heading 1</option>
+                                <option value="h2">Heading 2</option>
+                                <option value="h3">Heading 3</option>
+                                <option value="h4">Heading 4</option>
+                                <option value="h5">Heading 5</option>
+                                <option value="h6">Heading 6</option>
+                            </select>
+                            <div class="toolbar-divider"></div>
+                            <button type="button" class="toolbar-btn" data-command="bold" title="Bold (Ctrl+B)">
+                                <strong>B</strong>
+                            </button>
+                            <button type="button" class="toolbar-btn" data-command="italic" title="Italic (Ctrl+I)">
+                                <em>I</em>
+                            </button>
+                            <button type="button" class="toolbar-btn" data-command="underline" title="Underline (Ctrl+U)">
+                                <u>U</u>
+                            </button>
+                            <button type="button" class="toolbar-btn" data-command="strikeThrough" title="Strikethrough">
+                                <s>S</s>
+                            </button>
+                            <div class="toolbar-divider"></div>
+                            <button type="button" class="toolbar-btn" data-command="insertOrderedList" title="Numbered List">
+                                1. ☰
+                            </button>
+                            <button type="button" class="toolbar-btn" data-command="insertUnorderedList" title="Bullet List">
+                                • ☰
+                            </button>
+                            <button type="button" class="toolbar-btn" data-command="indent" title="Increase Indent">
+                                →
+                            </button>
+                            <button type="button" class="toolbar-btn" data-command="outdent" title="Decrease Indent">
+                                ←
+                            </button>
+                            <div class="toolbar-divider"></div>
+                            <button type="button" class="toolbar-btn" data-command="justifyLeft" title="Align Left">
+                                ≡
+                            </button>
+                            <button type="button" class="toolbar-btn" data-command="justifyCenter" title="Align Center">
+                                ≣
+                            </button>
+                            <button type="button" class="toolbar-btn" data-command="justifyRight" title="Align Right">
+                                ≡
+                            </button>
+                            <div class="toolbar-divider"></div>
+                            <button type="button" class="toolbar-btn" data-command="createLink" title="Insert Link">
+                                🔗
+                            </button>
+                            <button type="button" class="toolbar-btn" data-command="formatBlock" data-value="blockquote" title="Quote">
+                                " "
+                            </button>
+                            <button type="button" class="toolbar-btn" data-command="insertHorizontalRule" title="Horizontal Line">
+                                ―
+                            </button>
+                            <div class="toolbar-divider"></div>
+                            <button type="button" class="toolbar-btn" data-command="subscript" title="Subscript">
+                                X<sub>2</sub>
+                            </button>
+                            <button type="button" class="toolbar-btn" data-command="superscript" title="Superscript">
+                                X<sup>2</sup>
+                            </button>
+                            <div class="toolbar-divider"></div>
+                            <button type="button" class="toolbar-btn" data-command="removeFormat" title="Clear Formatting">
+                                ✕
+                            </button>
+                        </div>
+                        <div id="richtextContent" class="richtext-editor" contenteditable="true" spellcheck="true">
+                        </div>
+                    </div>
+
+                    <!-- Markdown Content -->
+                    <div class="form-group" id="markdownNoteGroup" style="display: none;">
+                        <div class="markdown-tabs">
+                            <button type="button" class="tab-btn active" data-tab="edit">Edit</button>
+                            <button type="button" class="tab-btn" data-tab="preview">Preview</button>
+                        </div>
+                        <div class="markdown-edit" id="markdownEdit">
+                            <textarea id="markdownContent" class="form-textarea markdown-textarea" rows="12" placeholder="# Write markdown here...&#10;&#10;**Bold text**&#10;*Italic text*&#10;- List item"></textarea>
+                        </div>
+                        <div class="markdown-preview" id="markdownPreview" style="display: none;">
+                            <!-- Markdown preview will be rendered here -->
+                        </div>
+                    </div>
+
+                    <!-- Code Content -->
+                    <div class="form-group" id="codeNoteGroup" style="display: none;">
+                        <label for="codeLanguage">Language</label>
+                        <select id="codeLanguage" class="form-input">
+                            <option value="javascript">JavaScript</option>
+                            <option value="python">Python</option>
+                            <option value="java">Java</option>
+                            <option value="cpp">C++</option>
+                            <option value="csharp">C#</option>
+                            <option value="html">HTML</option>
+                            <option value="css">CSS</option>
+                            <option value="sql">SQL</option>
+                            <option value="text">Plain Text</option>
+                        </select>
+                        <label for="codeContent" style="margin-top: 15px;">Code</label>
+                        <div class="code-editor-container">
+                            <div class="code-line-numbers" id="codeLineNumbers">1</div>
+                            <textarea id="codeContent" class="form-textarea code-textarea" rows="12" placeholder="// Write your code here..." spellcheck="false"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Color/Tag Selection -->
+                    <div class="form-group">
+                        <label>Color</label>
+                        <div class="color-picker">
+                            <div class="color-option" data-color="blue" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></div>
+                            <div class="color-option" data-color="green" style="background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);"></div>
+                            <div class="color-option" data-color="orange" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);"></div>
+                            <div class="color-option" data-color="pink" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);"></div>
+                            <div class="color-option" data-color="purple" style="background: linear-gradient(135deg, #a044ff 0%, #6a3093 100%);"></div>
+                            <div class="color-option selected" data-color="gray" style="background: linear-gradient(135deg, #3a3a3a 0%, #6b6b6b 100%);"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-buttons">
+                    <button type="button" class="cancel-btn" id="cancelEditorBtn">Cancel</button>
+                    <button type="button" class="confirm-btn" id="saveNoteBtn">Save Note</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Link Modal -->
+        <div class="modal" id="linkModal" style="display: none;">
+            <div class="modal-content" style="max-width: 500px;">
+                <h2>Insert Link</h2>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="linkText">Link Text</label>
+                        <input type="text" id="linkText" class="form-input" placeholder="Enter text to display">
+                    </div>
+                    <div class="form-group">
+                        <label for="linkUrl">URL</label>
+                        <input type="url" id="linkUrl" class="form-input" placeholder="https://example.com">
+                    </div>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="cancel-btn" id="cancelLinkBtn">Cancel</button>
+                    <button type="button" class="confirm-btn" id="insertLinkBtn">Insert Link</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delete Confirmation Modal -->
+        <div class="modal" id="deleteNoteModal" style="display: none;">
+            <div class="modal-content" style="max-width: 450px;">
+                <h2 style="color: #f5576c; display: flex; align-items: center; gap: 10px;">
+                    🗑️ Delete Note
+                </h2>
+                <div class="modal-body">
+                    <p id="deleteNoteMessage" style="font-size: 16px; color: var(--text-primary); margin: 20px 0; line-height: 1.6;">
+                        Are you sure you want to delete this note?
+                    </p>
+                    <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 12px; border-radius: 6px; margin: 15px 0;">
+                        <p style="margin: 0; font-size: 14px; color: #856404;">
+                            ⚠️ This action cannot be undone.
+                        </p>
+                    </div>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="cancel-btn" id="deleteNoteCancelBtn">Cancel</button>
+                    <button type="button" class="confirm-btn" id="deleteNoteConfirmBtn" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <a href="index.html" class="nav-item">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label">Home</span>
+            </a>
+            <a href="courses.html" class="nav-item">
+                <span class="nav-icon">📁</span>
+                <span class="nav-label">Courses</span>
+            </a>
+            <a href="calendar.html" class="nav-item">
+                <span class="nav-icon">📅</span>
+                <span class="nav-label">Calendar</span>
+            </a>
+            <a href="schedule.html" class="nav-item">
+                <span class="nav-icon">🗓️</span>
+                <span class="nav-label">Schedule</span>
+            </a>
+            <a href="notes.html" class="nav-item active">
+                <span class="nav-icon">📝</span>
+                <span class="nav-label">Notes</span>
+            </a>
+            <a href="statistics.html" class="nav-item">
+                <span class="nav-icon">📊</span>
+                <span class="nav-label">Stats</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-label">Settings</span>
+            </a>
+        </nav>
+    </div>
+
+    <script src="script.js" defer></script>
+    <script>
+        if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',hideLoader)}else{hideLoader()}
+        function hideLoader(){const loader=document.getElementById('pageLoader');if(loader){setTimeout(()=>{loader.classList.add('hidden');setTimeout(()=>loader.remove(),300)},100)}}
+        setTimeout(hideLoader,3000);
+    </script>
+    `<!-- Auto-hide Bottom Navigation Script -->`
+    `<script>`
+        (function() {
+            const bottomNav = document.querySelector('.bottom-nav');
+            if (!bottomNav) return;
+            
+            let hideTimeout;
+            document.addEventListener('mousemove', (e) => {
+                const windowHeight = window.innerHeight;
+                const mouseY = e.clientY;
+                
+                if (windowHeight - mouseY < 100) {
+                    bottomNav.classList.add('show');
+                    clearTimeout(hideTimeout);
+                } else {
+                    clearTimeout(hideTimeout);
+                    hideTimeout = setTimeout(() => {
+                        bottomNav.classList.remove('show');
+                    }, 500);
+                }
+            });
+        })();
+    `</script>`
+</body>
+</html>

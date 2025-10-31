@@ -1,0 +1,1458 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shared Daylist Data - View</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="View shared Daylist data - Tasks, Courses, and Schedule">
+    <meta name="theme-color" content="#4CAF50">
+    <meta name="robots" content="noindex, nofollow">
+    
+    <!-- Favicons for All Platforms -->
+    <link rel="icon" type="image/png" sizes="16x16" href="logo/ios/16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="logo/ios/32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="logo/android/android-launchericon-48-48.png">
+    <link rel="shortcut icon" href="logo/ios/32.png">
+    
+    <!-- Apple Touch Icons (iOS) -->
+    <link rel="apple-touch-icon" sizes="57x57" href="logo/ios/57.png">
+    <link rel="apple-touch-icon" sizes="60x60" href="logo/ios/60.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="logo/ios/72.png">
+    <link rel="apple-touch-icon" sizes="76x76" href="logo/ios/76.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="logo/ios/114.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="logo/ios/120.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="logo/ios/144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="logo/ios/152.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="logo/ios/167.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="logo/ios/180.png">
+    <link rel="apple-touch-icon" sizes="1024x1024" href="logo/ios/1024.png">
+    
+    <link rel="stylesheet" href="styles.css">
+    
+    <style>
+        /* Base Theme Variables */
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #ffffff;
+            --text-primary: #333;
+            --text-secondary: #666;
+            --text-tertiary: #999;
+            --border-color: #e0e0e0;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.15);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.2);
+            --card-bg: #ffffff;
+            --gradient-start: #667eea;
+            --gradient-end: #764ba2;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1e1e2e;
+            --bg-secondary: #181825;
+            --bg-tertiary: #313244;
+            --text-primary: #cdd6f4;
+            --text-secondary: #bac2de;
+            --text-tertiary: #a6adc8;
+            --border-color: #45475a;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.4);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.6);
+            --card-bg: #313244;
+            --gradient-start: #5568d3;
+            --gradient-end: #664893;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+            color: var(--text-primary);
+            transition: background 0.3s ease, color 0.3s ease;
+            min-height: 100vh;
+        }
+        
+        .viewer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-bottom: 100px;
+            animation: fadeInContainer 0.5s ease-in;
+        }
+
+        @keyframes fadeInContainer {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .viewer-header {
+            text-align: center;
+            padding: 40px 30px;
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            color: white;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .viewer-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(30px, 30px); }
+        }
+        
+        .viewer-header h1 {
+            margin: 0 0 10px 0;
+            font-size: 36px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .viewer-header p {
+            margin: 5px 0;
+            opacity: 0.95;
+            font-size: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            color: white;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle:hover {
+            transform: translateY(-4px) rotate(15deg);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .theme-toggle:active {
+            transform: translateY(-2px) rotate(5deg);
+        }
+        
+        .data-selector {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 40px;
+            padding: 15px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .selector-btn {
+            padding: 16px 32px;
+            border: 2px solid var(--gradient-start);
+            background: var(--bg-primary);
+            color: var(--gradient-start);
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .selector-btn:hover {
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .selector-btn.active {
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            color: white;
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+        
+        .selector-btn .count {
+            background: rgba(255,255,255,0.25);
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+        
+        .selector-btn.active .count {
+            background: rgba(255,255,255,0.35);
+        }
+        
+        .data-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .data-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .error-container {
+            text-align: center;
+            padding: 80px 20px;
+        }
+        
+        .error-icon {
+            font-size: 100px;
+            margin-bottom: 25px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .error-container h2 {
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .error-container p {
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        
+        .task-card, .course-card, .schedule-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .task-card::before, .course-card::before, .schedule-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .task-card:hover, .course-card:hover, .schedule-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .task-card:hover::before, .course-card:hover::before, .schedule-card:hover::before {
+            opacity: 1;
+        }
+        
+        .task-card.completed {
+            opacity: 0.7;
+            background: var(--bg-secondary);
+        }
+
+        .task-card.completed::before {
+            background: #4CAF50;
+        }
+        
+        .task-title, .course-title, .schedule-title {
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-primary);
+        }
+        
+        .task-title.completed {
+            text-decoration: line-through;
+            color: var(--text-tertiary);
+        }
+        
+        .task-meta, .course-meta, .schedule-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            font-weight: 500;
+        }
+
+        [data-theme="dark"] .meta-item {
+            background: var(--bg-secondary);
+        }
+        
+        .priority-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .priority-high {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+        }
+        
+        .priority-medium {
+            background: linear-gradient(135deg, #ffa726 0%, #fb8c00 100%);
+            color: white;
+        }
+        
+        .priority-low {
+            background: linear-gradient(135deg, #66bb6a 0%, #4caf50 100%);
+            color: white;
+        }
+        
+        .course-color-indicator {
+            width: 35px;
+            height: 35px;
+            border-radius: 10px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .course-type-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #64b5f6 0%, #1e88e5 100%);
+            color: white;
+        }
+        
+        .schedule-time-block {
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            color: white;
+            padding: 14px 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            font-weight: 700;
+            font-size: 16px;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+            text-align: center;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--text-tertiary);
+        }
+        
+        .empty-state-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-primary {
+            padding: 14px 35px;
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            padding: 14px 35px;
+            background: var(--bg-primary);
+            color: var(--gradient-start);
+            border: 2px solid var(--gradient-start);
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .loading-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 500px;
+        }
+        
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(102, 126, 234, 0.2);
+            border-top-color: var(--gradient-start);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            margin-top: 25px;
+            color: var(--text-secondary);
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        /* Stats Display */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--gradient-start);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        /* Download Menu Styles */
+        #downloadMenu button:hover {
+            background: var(--bg-secondary) !important;
+        }
+
+        #downloadMenu button:active {
+            background: var(--gradient-start) !important;
+            color: white !important;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .viewer-header h1 {
+                font-size: 28px;
+            }
+            
+            .selector-btn {
+                padding: 12px 24px;
+                font-size: 14px;
+            }
+            
+            .data-selector {
+                gap: 10px;
+                padding: 10px;
+            }
+
+            .theme-toggle {
+                width: 55px;
+                height: 55px;
+                font-size: 24px;
+                bottom: 90px;
+            }
+
+            .task-card, .course-card, .schedule-card {
+                padding: 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .viewer-header {
+                padding: 30px 20px;
+            }
+
+            .viewer-header h1 {
+                font-size: 24px;
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+        <span id="themeIcon">🌙</span>
+    </button>
+
+    <div class="viewer-container">
+        <!-- Loading State -->
+        <div id="loadingState" class="loading-container">
+            <div class="loader"></div>
+            <div class="loading-text">Loading shared data...</div>
+        </div>
+        
+        <!-- Error State -->
+        <div id="errorState" class="error-container" style="display: none;">
+            <div class="error-icon">⚠️</div>
+            <h2>Unable to Load Data</h2>
+            <p id="errorMessage">The shared link appears to be invalid or corrupted.</p>
+            <div class="action-buttons">
+                <button class="btn-primary" onclick="window.location.href='/'">
+                    🏠 Go to Daylist
+                </button>
+            </div>
+        </div>
+        
+        <!-- Data Display -->
+        <div id="dataDisplay" style="display: none;">
+            <div class="viewer-header">
+                <h1>
+                    <span>📊</span>
+                    <span>Shared Daylist Data</span>
+                </h1>
+                <p id="sharedBy" style="font-size: 16px; margin: 5px 0; opacity: 0.95;">Shared by: <strong>Loading...</strong></p>
+                <p id="sharedTimestamp">Shared on: Loading...</p>
+            </div>
+            
+            <!-- Data Type Selector -->
+            <div class="data-selector" id="dataSelector">
+                <!-- Buttons will be dynamically added -->
+            </div>
+            
+            <!-- Tasks Content -->
+            <div id="tasksContent" class="data-content">
+                <div id="tasksList"></div>
+            </div>
+            
+            <!-- Courses Content -->
+            <div id="coursesContent" class="data-content">
+                <div id="coursesList"></div>
+            </div>
+            
+            <!-- Schedule Content -->
+            <div id="scheduleContent" class="data-content">
+                <div id="scheduleList"></div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="btn-primary" onclick="window.location.href='/'">
+                    🏠 Open Daylist
+                </button>
+                <div style="position: relative; display: inline-block;">
+                    <button class="btn-secondary" id="downloadBtn" onclick="ShareViewer.toggleDownloadMenu()">
+                        💾 Download Data ▼
+                    </button>
+                    <div id="downloadMenu" style="display: none; position: absolute; bottom: 100%; left: 0; background: var(--card-bg); border: 2px solid var(--gradient-start); border-radius: 12px; box-shadow: var(--shadow-md); margin-bottom: 10px; min-width: 200px; z-index: 1000;">
+                        <button onclick="ShareViewer.downloadData('json')" style="width: 100%; padding: 12px 20px; background: none; border: none; color: var(--text-primary); font-weight: 600; cursor: pointer; text-align: left; border-bottom: 1px solid var(--border-color); border-radius: 12px 12px 0 0; transition: background 0.2s;">
+                            � JSON Format
+                        </button>
+                        <button onclick="ShareViewer.downloadData('pdf')" style="width: 100%; padding: 12px 20px; background: none; border: none; color: var(--text-primary); font-weight: 600; cursor: pointer; text-align: left; border-radius: 0 0 12px 12px; transition: background 0.2s;">
+                            📑 PDF Format
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div style="text-align: center; padding: 30px 20px; color: var(--text-tertiary); font-size: 14px; margin-top: 40px;">
+        <p style="margin: 5px 0;">📊 <strong>Daylist</strong> - Your Personal Planner</p>
+        <p style="margin: 5px 0; opacity: 0.7;">Shared data is view-only and stored locally</p>
+    </div>
+    
+    <!-- LZString for compression (optional but recommended) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.4.4/lz-string.min.js"></script>
+    
+    <!-- jsPDF for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <script>
+        // Theme Management
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            const themeIcon = document.getElementById('themeIcon');
+            
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('viewerTheme', newTheme);
+            
+            // Update icon with animation
+            themeIcon.style.transform = 'rotate(360deg) scale(0)';
+            setTimeout(() => {
+                themeIcon.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+                themeIcon.style.transform = 'rotate(0deg) scale(1)';
+            }, 150);
+        }
+
+        // Load saved theme on page load
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('viewerTheme') || 'light';
+            document.body.setAttribute('data-theme', savedTheme);
+            document.getElementById('themeIcon').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+            
+            // Add transition style to icon
+            const themeIcon = document.getElementById('themeIcon');
+            themeIcon.style.transition = 'transform 0.3s ease';
+        }
+
+        // Initialize theme on load
+        loadTheme();
+
+        const ShareViewer = {
+            sharedData: null,
+            currentView: null,
+            
+            init() {
+                this.parseURLAndLoadData();
+            },
+            
+            parseURLAndLoadData() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const encodedData = urlParams.get('data');
+                
+                if (!encodedData) {
+                    this.showError('No data found in the URL. The link may be incomplete.');
+                    return;
+                }
+                
+                try {
+                    // Decode the data
+                    this.sharedData = this.decodeData(encodedData);
+                    
+                    // Debug: Log the decoded data
+                    console.log('=== Decoded Share Data ===');
+                    console.log('Full sharedData:', this.sharedData);
+                    console.log('sharedBy field:', this.sharedData.sharedBy);
+                    console.log('timestamp:', this.sharedData.timestamp);
+                    console.log('========================');
+                    
+                    // Validate data structure
+                    if (!this.sharedData || !this.sharedData.data) {
+                        throw new Error('Invalid data structure');
+                    }
+                    
+                    // Display the data
+                    this.displayData();
+                    
+                } catch (error) {
+                    console.error('Error loading shared data:', error);
+                    this.showError('Failed to decode the shared data. The link may be corrupted.');
+                }
+            },
+            
+            decodeData(encodedData) {
+                try {
+                    // Try LZString decompression first
+                    if (typeof LZString !== 'undefined') {
+                        const jsonString = LZString.decompressFromEncodedURIComponent(encodedData);
+                        if (jsonString) {
+                            return JSON.parse(jsonString);
+                        }
+                    }
+                    
+                    // Fallback to base64
+                    const jsonString = decodeURIComponent(atob(encodedData));
+                    return JSON.parse(jsonString);
+                } catch (error) {
+                    throw new Error('Decoding failed');
+                }
+            },
+            
+            displayData() {
+                // Hide loading, show data
+                document.getElementById('loadingState').style.display = 'none';
+                document.getElementById('dataDisplay').style.display = 'block';
+                
+                // Set shared by name
+                if (this.sharedData.sharedBy) {
+                    document.getElementById('sharedBy').innerHTML = 
+                        `Shared by: <strong>${this.escapeHtml(this.sharedData.sharedBy)}</strong>`;
+                }
+                
+                // Set timestamp
+                if (this.sharedData.timestamp) {
+                    const date = new Date(this.sharedData.timestamp);
+                    document.getElementById('sharedTimestamp').textContent = 
+                        `Shared on: ${date.toLocaleDateString()} at ${date.toLocaleTimeString()}`;
+                }
+                
+                // Create selector buttons
+                this.createSelectorButtons();
+                
+                // Render all data sections
+                this.renderTasks();
+                this.renderCourses();
+                this.renderSchedule();
+                
+                // Show first available section
+                this.showFirstSection();
+            },
+            
+            createSelectorButtons() {
+                const selector = document.getElementById('dataSelector');
+                selector.innerHTML = '';
+                
+                const data = this.sharedData.data;
+                
+                if (data.tasks && data.tasks.length > 0) {
+                    const btn = this.createButton('tasks', '✅ To-Do List', data.tasks.length);
+                    selector.appendChild(btn);
+                }
+                
+                if (data.courses && data.courses.length > 0) {
+                    const btn = this.createButton('courses', '📚 Courses', data.courses.length);
+                    selector.appendChild(btn);
+                }
+                
+                if (data.schedule && data.schedule.length > 0) {
+                    const btn = this.createButton('schedule', '📅 Schedule', data.schedule.length);
+                    selector.appendChild(btn);
+                }
+            },
+            
+            createButton(type, label, count) {
+                const btn = document.createElement('button');
+                btn.className = 'selector-btn';
+                btn.innerHTML = `
+                    <span>${label}</span>
+                    <span class="count">${count}</span>
+                `;
+                btn.onclick = () => this.switchView(type);
+                return btn;
+            },
+            
+            switchView(type) {
+                // Update buttons
+                document.querySelectorAll('.selector-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                event.target.closest('.selector-btn').classList.add('active');
+                
+                // Update content
+                document.querySelectorAll('.data-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(`${type}Content`).classList.add('active');
+                
+                this.currentView = type;
+            },
+            
+            showFirstSection() {
+                const firstBtn = document.querySelector('.selector-btn');
+                if (firstBtn) {
+                    firstBtn.click();
+                }
+            },
+            
+            renderTasks() {
+                const tasks = this.sharedData.data.tasks || [];
+                const container = document.getElementById('tasksList');
+                
+                if (tasks.length === 0) {
+                    container.innerHTML = this.emptyState('📝', 'No tasks shared');
+                    return;
+                }
+                
+                container.innerHTML = tasks.map(task => `
+                    <div class="task-card ${task.completed ? 'completed' : ''}">
+                        <div class="task-title ${task.completed ? 'completed' : ''}">
+                            <span>${task.completed ? '✅' : '⬜'}</span>
+                            <span>${this.escapeHtml(task.text)}</span>
+                        </div>
+                        <div class="task-meta">
+                            ${task.date ? `<div class="meta-item">📅 ${task.date}</div>` : ''}
+                            ${task.time ? `<div class="meta-item">🕐 ${task.time}</div>` : ''}
+                            ${task.priority ? `<span class="priority-badge priority-${task.priority}">${task.priority.toUpperCase()}</span>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            },
+            
+            renderCourses() {
+                const courses = this.sharedData.data.courses || [];
+                const container = document.getElementById('coursesList');
+                
+                if (courses.length === 0) {
+                    container.innerHTML = this.emptyState('📚', 'No courses shared');
+                    return;
+                }
+                
+                container.innerHTML = courses.map(course => {
+                    // Get details from course.details object
+                    const details = course.details || {};
+                    const instructor = details.instructor || course.instructor || '';
+                    const location = details.location || course.location || course.room || '';
+                    const courseType = details.courseType || course.courseType || '';
+                    
+                    // Format meeting times
+                    let meetingTimeText = '';
+                    if (details.days && details.days.length > 0) {
+                        const days = Array.isArray(details.days) ? details.days.join(', ') : details.days;
+                        const timeRange = details.startTime && details.endTime 
+                            ? `${details.startTime} - ${details.endTime}` 
+                            : '';
+                        meetingTimeText = timeRange ? `${days}: ${timeRange}` : days;
+                    } else if (course.time) {
+                        meetingTimeText = course.time;
+                    }
+                    
+                    return `
+                        <div class="course-card">
+                            <div class="course-title">
+                                <div class="course-color-indicator" style="background: ${course.color || '#667eea'}"></div>
+                                <span>${this.escapeHtml(course.name)}</span>
+                            </div>
+                            <div class="course-meta">
+                                ${meetingTimeText ? `<div class="meta-item">🕐 ${this.escapeHtml(meetingTimeText)}</div>` : ''}
+                                ${courseType ? `<span class="course-type-badge">📚 ${this.escapeHtml(courseType)}</span>` : ''}
+                                ${instructor ? `<div class="meta-item">👨‍🏫 ${this.escapeHtml(instructor)}</div>` : ''}
+                                ${location ? `<div class="meta-item">📍 ${this.escapeHtml(location)}</div>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            },
+            
+            renderSchedule() {
+                const schedule = this.sharedData.data.schedule || [];
+                const container = document.getElementById('scheduleList');
+                
+                if (schedule.length === 0) {
+                    container.innerHTML = this.emptyState('📅', 'No schedule shared');
+                    return;
+                }
+                
+                container.innerHTML = schedule.map(item => {
+                    // Format time display
+                    const formatTime = (time24) => {
+                        if (!time24) return '';
+                        const [hours, minutes] = time24.split(':');
+                        const hour = parseInt(hours);
+                        const ampm = hour >= 12 ? 'PM' : 'AM';
+                        const hour12 = hour % 12 || 12;
+                        return `${hour12}:${minutes}${ampm}`;
+                    };
+                    
+                    const timeDisplay = item.startTime && item.endTime 
+                        ? `${formatTime(item.startTime)} - ${formatTime(item.endTime)}`
+                        : '';
+                    
+                    // Get all fields
+                    const subjectCode = item.subjectCode || '';
+                    const subjectName = item.subjectName || item.subject || item.name || 'Untitled';
+                    const classType = item.classType || '';
+                    const scheduleDay = item.scheduleDay || item.day || '';
+                    const sectionRoom = item.sectionRoom || item.room || '';
+                    const gecUnits = item.gecUnits || 0;
+                    const lecUnits = item.lecUnits || 0;
+                    const labUnits = item.labUnits || 0;
+                    const totalUnits = item.totalUnits || (gecUnits + lecUnits + labUnits);
+                    
+                    return `
+                        <div class="schedule-card">
+                            <div class="schedule-time-block">
+                                ${scheduleDay ? `${scheduleDay} - ` : ''}${timeDisplay}
+                            </div>
+                            <div class="schedule-title">
+                                ${subjectCode ? `<strong>${this.escapeHtml(subjectCode)}</strong> - ` : ''}
+                                <span>${this.escapeHtml(subjectName)}</span>
+                            </div>
+                            <div class="schedule-meta">
+                                ${classType ? `<span class="course-type-badge">📚 ${this.escapeHtml(classType)}</span>` : ''}
+                                ${sectionRoom ? `<div class="meta-item">🚪 ${this.escapeHtml(sectionRoom)}</div>` : ''}
+                                ${totalUnits > 0 ? `<div class="meta-item">📊 ${totalUnits} ${totalUnits === 1 ? 'Unit' : 'Units'}</div>` : ''}
+                            </div>
+                            ${(gecUnits > 0 || lecUnits > 0 || labUnits > 0) ? `
+                                <div class="schedule-meta" style="margin-top: 12px; padding-top: 12px; border-top: 2px dashed var(--border-color);">
+                                    ${gecUnits > 0 ? `<div class="meta-item">🎓 GEC: ${gecUnits} ${gecUnits === 1 ? 'Unit' : 'Units'}</div>` : ''}
+                                    ${lecUnits > 0 ? `<div class="meta-item">📖 LEC: ${lecUnits} ${lecUnits === 1 ? 'Unit' : 'Units'}</div>` : ''}
+                                    ${labUnits > 0 ? `<div class="meta-item">🔬 LAB: ${labUnits} ${labUnits === 1 ? 'Unit' : 'Units'}</div>` : ''}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+            },
+            
+            emptyState(icon, message) {
+                return `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">${icon}</div>
+                        <p>${message}</p>
+                    </div>
+                `;
+            },
+            
+            showError(message) {
+                document.getElementById('loadingState').style.display = 'none';
+                document.getElementById('errorState').style.display = 'block';
+                document.getElementById('errorMessage').textContent = message;
+            },
+            
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            },
+
+            toggleDownloadMenu() {
+                const menu = document.getElementById('downloadMenu');
+                menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+            },
+            
+            downloadData(format = 'json') {
+                // Hide menu
+                document.getElementById('downloadMenu').style.display = 'none';
+                
+                if (format === 'json') {
+                    this.downloadJSON();
+                } else if (format === 'pdf') {
+                    this.downloadPDF();
+                }
+            },
+
+            downloadJSON() {
+                const dataStr = JSON.stringify(this.sharedData, null, 2);
+                const dataBlob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(dataBlob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `daylist-shared-data-${Date.now()}.json`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            },
+
+            downloadPDF() {
+                // Check if jsPDF is loaded
+                if (typeof window.jspdf === 'undefined') {
+                    alert('PDF library is loading... Please try again in a moment.');
+                    return;
+                }
+
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // Get user name from sharedData - with extensive debugging
+                let sharedBy = 'Daylist User';
+                
+                console.log('=== PDF User Name Debug ===');
+                console.log('this.sharedData:', this.sharedData);
+                console.log('this.sharedData.sharedBy:', this.sharedData?.sharedBy);
+                
+                if (this.sharedData && this.sharedData.sharedBy) {
+                    sharedBy = this.sharedData.sharedBy;
+                    console.log('Using sharedBy from sharedData:', sharedBy);
+                } else {
+                    console.warn('sharedBy not found in sharedData, using default');
+                }
+                
+                // Trim whitespace
+                sharedBy = sharedBy.trim();
+                if (!sharedBy || sharedBy === '') {
+                    sharedBy = 'Daylist User';
+                    console.warn('sharedBy was empty, using default');
+                }
+                
+                console.log('Final sharedBy value:', sharedBy);
+                console.log('========================');
+                
+                const timestamp = new Date(this.sharedData.timestamp);
+                const timestampStr = `${timestamp.toLocaleDateString()} at ${timestamp.toLocaleTimeString()}`;
+                
+                let yPos = 20;
+                const pageHeight = doc.internal.pageSize.height;
+                const margin = 15;
+                const cardWidth = 180;
+                const cardX = margin;
+
+                // Helper function to check if we need a new page
+                const checkNewPage = (requiredSpace = 10) => {
+                    if (yPos + requiredSpace > pageHeight - margin) {
+                        doc.addPage();
+                        yPos = 20;
+                        return true;
+                    }
+                    return false;
+                };
+
+                // Helper function to draw a card background (like the HTML cards)
+                const drawCard = (height, fillColor = [246, 247, 251]) => {
+                    doc.setFillColor(...fillColor);
+                    doc.setDrawColor(102, 126, 234);
+                    doc.setLineWidth(0.3);
+                    doc.roundedRect(cardX, yPos, cardWidth, height, 2, 2, 'FD');
+                };
+
+                // Header with gradient-like style
+                doc.setFillColor(102, 126, 234);
+                doc.rect(0, 0, 210, 45, 'F');
+                
+                doc.setTextColor(255, 255, 255);
+                doc.setFontSize(24);
+                doc.setFont(undefined, 'bold');
+                doc.text('DAYLIST', 105, 20, { align: 'center' });
+                
+                doc.setFontSize(11);
+                doc.setFont(undefined, 'normal');
+                doc.text(`Shared by: ${sharedBy}`, 105, 30, { align: 'center' });
+                doc.text(`Shared on: ${timestampStr}`, 105, 37, { align: 'center' });
+                
+                yPos = 55;
+                doc.setTextColor(0, 0, 0);
+
+                // Add Tasks Section
+                const tasks = this.sharedData.data.tasks || [];
+                if (tasks.length > 0) {
+                    checkNewPage(25);
+                    
+                    // Section header with emoji and count
+                    doc.setFontSize(16);
+                    doc.setFont(undefined, 'bold');
+                    doc.setTextColor(102, 126, 234);
+                    doc.text(`To-Do List`, margin, yPos);
+                    
+                    doc.setFontSize(11);
+                    doc.setFont(undefined, 'normal');
+                    doc.setTextColor(150, 150, 150);
+                    doc.text(`${tasks.length}`, margin + 30, yPos);
+                    
+                    yPos += 8;
+                    doc.setTextColor(0, 0, 0);
+                    
+                    tasks.forEach((task, index) => {
+                        const cardHeight = 20 + (task.date || task.time ? 5 : 0) + (task.courseName ? 5 : 0);
+                        checkNewPage(cardHeight + 3);
+                        
+                        // Draw card background
+                        const cardColor = task.completed ? [240, 253, 244] : [246, 247, 251];
+                        drawCard(cardHeight, cardColor);
+                        
+                        // Task checkbox symbol
+                        const checkbox = task.completed ? '+' : '+';
+                        doc.setFontSize(14);
+                        doc.setFont(undefined, 'bold');
+                        doc.text(checkbox, cardX + 3, yPos + 7);
+                        
+                        doc.setFontSize(11);
+                        doc.setFont(undefined, task.completed ? 'normal' : 'bold');
+                        const taskText = task.text.length > 65 ? task.text.substring(0, 65) + '...' : task.text;
+                        doc.text(taskText, cardX + 12, yPos + 7);
+                        
+                        // Priority badge
+                        if (task.priority && task.priority !== 'none') {
+                            doc.setFont(undefined, 'bold');
+                            doc.setFontSize(8);
+                            
+                            // Priority colors matching HTML
+                            const priorityColors = {
+                                high: [220, 38, 38],
+                                medium: [245, 158, 11],
+                                low: [34, 197, 94]
+                            };
+                            const color = priorityColors[task.priority] || [100, 100, 100];
+                            
+                            const badgeText = task.priority.toUpperCase();
+                            const badgeWidth = doc.getTextWidth(badgeText) + 4;
+                            const badgeX = cardX + cardWidth - badgeWidth - 3;
+                            
+                            doc.setFillColor(...color);
+                            doc.roundedRect(badgeX, yPos + 3, badgeWidth, 5, 1, 1, 'F');
+                            doc.setTextColor(255, 255, 255);
+                            doc.text(badgeText, badgeX + 2, yPos + 6.5);
+                            doc.setTextColor(0, 0, 0);
+                        }
+                        
+                        let infoY = yPos + 13;
+                        
+                        // Date and time
+                        if (task.date || task.time) {
+                            doc.setFont(undefined, 'normal');
+                            doc.setFontSize(9);
+                            doc.setTextColor(100, 100, 100);
+                            
+                            let dateTimeText = '';
+                            if (task.date) dateTimeText += `Date: ${task.date}`;
+                            if (task.time) dateTimeText += `  Time: ${task.time}`;
+                            
+                            doc.text(dateTimeText, cardX + 12, infoY);
+                            infoY += 5;
+                        }
+                        
+                        doc.setTextColor(0, 0, 0);
+                        yPos += cardHeight + 3;
+                    });
+                    
+                    yPos += 5;
+                }
+
+                // Add Courses Section
+                const courses = this.sharedData.data.courses || [];
+                if (courses.length > 0) {
+                    checkNewPage(25);
+                    
+                    // Section header
+                    doc.setFontSize(16);
+                    doc.setFont(undefined, 'bold');
+                    doc.setTextColor(102, 126, 234);
+                    doc.text(`Courses`, margin, yPos);
+                    
+                    doc.setFontSize(11);
+                    doc.setFont(undefined, 'normal');
+                    doc.setTextColor(150, 150, 150);
+                    doc.text(`${courses.length}`, margin + 25, yPos);
+                    
+                    yPos += 8;
+                    doc.setTextColor(0, 0, 0);
+                    
+                    courses.forEach((course, index) => {
+                        const details = course.details || {};
+                        
+                        let cardHeight = 15;
+                        if (details.days || details.courseType) cardHeight += 5;
+                        if (details.instructor) cardHeight += 5;
+                        if (details.location) cardHeight += 5;
+                        
+                        checkNewPage(cardHeight + 3);
+                        
+                        // Draw card with color indicator
+                        drawCard(cardHeight);
+                        
+                        // Color indicator bar (left side)
+                        const courseColor = course.color || '#667eea';
+                        const rgb = this.hexToRgb(courseColor);
+                        doc.setFillColor(rgb.r, rgb.g, rgb.b);
+                        doc.rect(cardX, yPos, 2, cardHeight, 'F');
+                        
+                        // Course name
+                        doc.setFontSize(11);
+                        doc.setFont(undefined, 'bold');
+                        const courseName = course.name.length > 65 ? course.name.substring(0, 65) + '...' : course.name;
+                        doc.text(courseName, cardX + 5, yPos + 7);
+                        
+                        let infoY = yPos + 13;
+                        doc.setFont(undefined, 'normal');
+                        doc.setFontSize(9);
+                        doc.setTextColor(100, 100, 100);
+                        
+                        // Meeting times and type
+                        if (details.days && details.days.length > 0) {
+                            const days = Array.isArray(details.days) ? details.days.join(', ') : details.days;
+                            const timeRange = details.startTime && details.endTime 
+                                ? `${details.startTime} - ${details.endTime}` 
+                                : '';
+                            const meetingText = timeRange ? `${days}: ${timeRange}` : days;
+                            doc.text(meetingText, cardX + 5, infoY);
+                            infoY += 5;
+                        }
+                        
+                        if (details.courseType) {
+                            doc.text(details.courseType, cardX + 5, infoY);
+                            infoY += 5;
+                        }
+                        
+                        if (details.instructor) {
+                            doc.text(`Instructor: ${details.instructor}`, cardX + 5, infoY);
+                            infoY += 5;
+                        }
+                        
+                        if (details.location) {
+                            doc.text(`Location: ${details.location}`, cardX + 5, infoY);
+                            infoY += 5;
+                        }
+                        
+                        doc.setTextColor(0, 0, 0);
+                        yPos += cardHeight + 3;
+                    });
+                    
+                    yPos += 5;
+                }
+
+                // Add Schedule Section
+                const schedule = this.sharedData.data.schedule || [];
+                if (schedule.length > 0) {
+                    checkNewPage(25);
+                    
+                    // Section header
+                    doc.setFontSize(16);
+                    doc.setFont(undefined, 'bold');
+                    doc.setTextColor(102, 126, 234);
+                    doc.text(`Schedule`, margin, yPos);
+                    
+                    doc.setFontSize(11);
+                    doc.setFont(undefined, 'normal');
+                    doc.setTextColor(150, 150, 150);
+                    doc.text(`${schedule.length}`, margin + 28, yPos);
+                    
+                    yPos += 8;
+                    doc.setTextColor(0, 0, 0);
+                    
+                    schedule.forEach((item, index) => {
+                        const gecUnits = item.gecUnits || 0;
+                        const lecUnits = item.lecUnits || 0;
+                        const labUnits = item.labUnits || 0;
+                        const hasUnitBreakdown = gecUnits > 0 || lecUnits > 0 || labUnits > 0;
+                        
+                        // Calculate card height based on content with equal spacing
+                        let cardHeight = 23;  // Base height for time block and title
+                        let detailLines = 0;
+                        if (item.classType) detailLines++;
+                        if (item.sectionRoom) detailLines++;
+                        if (item.totalUnits || (gecUnits + lecUnits + labUnits) > 0) detailLines++;
+                        
+                        cardHeight += (detailLines * 7);  // 7 units per line for equal spacing
+                        if (hasUnitBreakdown) cardHeight += 13;  // Space for dashed line + unit breakdown
+                        
+                        checkNewPage(cardHeight + 3);
+                        
+                        // Draw card
+                        drawCard(cardHeight);
+                        
+                        // Time block at top (like a header)
+                        if (item.scheduleDay || (item.startTime && item.endTime)) {
+                            doc.setFillColor(102, 126, 234);
+                            doc.rect(cardX, yPos, cardWidth, 8, 'F');
+                            
+                            doc.setTextColor(255, 255, 255);
+                            doc.setFontSize(9);
+                            doc.setFont(undefined, 'bold');
+                            
+                            const formatTime = (time24) => {
+                                if (!time24) return '';
+                                const [hours, minutes] = time24.split(':');
+                                const hour = parseInt(hours);
+                                const ampm = hour >= 12 ? 'PM' : 'AM';
+                                const hour12 = hour % 12 || 12;
+                                return `${hour12}:${minutes}${ampm}`;
+                            };
+                            
+                            const timeDisplay = item.startTime && item.endTime 
+                                ? `${formatTime(item.startTime)} - ${formatTime(item.endTime)}`
+                                : '';
+                            
+                            const headerText = `${item.scheduleDay || ''} ${timeDisplay}`.trim();
+                            doc.text(headerText, cardX + 3, yPos + 5.5);
+                        }
+                        
+                        yPos += 8;
+                        doc.setTextColor(0, 0, 0);
+                        
+                        // Subject code and name
+                        doc.setFontSize(11);
+                        doc.setFont(undefined, 'bold');
+                        const subjectCode = item.subjectCode || '';
+                        const subjectName = item.subjectName || item.subject || 'Untitled';
+                        const titleText = subjectCode ? `${subjectCode} - ${subjectName}` : subjectName;
+                        const displayTitle = titleText.length > 65 ? titleText.substring(0, 65) + '...' : titleText;
+                        doc.text(displayTitle, cardX + 3, yPos + 5);
+                        
+                        yPos += 10;  // Space after title
+                        doc.setFont(undefined, 'normal');
+                        doc.setFontSize(9);
+                        doc.setTextColor(100, 100, 100);
+                        
+                        // Class details - each on its own line with equal spacing
+                        if (item.classType) {
+                            doc.text(`Type: ${item.classType}`, cardX + 3, yPos);
+                            yPos += 7;  // Equal spacing
+                        }
+                        
+                        if (item.sectionRoom) {
+                            doc.text(`Room: ${item.sectionRoom}`, cardX + 3, yPos);
+                            yPos += 7;  // Equal spacing
+                        }
+                        
+                        const totalUnits = item.totalUnits || (gecUnits + lecUnits + labUnits);
+                        if (totalUnits > 0) {
+                            doc.text(`${totalUnits} ${totalUnits === 1 ? 'Unit' : 'Units'}`, cardX + 3, yPos);
+                            yPos += 7;  // Equal spacing
+                        }
+                        
+                        yPos += 3; // Space before dashed line
+                        
+                        // Unit breakdown (with dashed separator like HTML)
+                        if (hasUnitBreakdown) {
+                            // Draw dashed line
+                            doc.setLineDash([1, 1]);
+                            doc.setDrawColor(200, 200, 200);
+                            doc.line(cardX + 3, yPos, cardX + cardWidth - 3, yPos);
+                            doc.setLineDash([]);
+                            
+                            yPos += 5;  // Space after dashed line
+                            
+                            let unitX = cardX + 3;
+                            if (gecUnits > 0) {
+                                doc.text(`GEC: ${gecUnits}`, unitX, yPos);
+                                unitX += 25;
+                            }
+                            if (lecUnits > 0) {
+                                doc.text(`LEC: ${lecUnits}`, unitX, yPos);
+                                unitX += 25;
+                            }
+                            if (labUnits > 0) {
+                                doc.text(`LAB: ${labUnits}`, unitX, yPos);
+                            }
+                            
+                            yPos += 4;
+                        }
+                        
+                        doc.setTextColor(0, 0, 0);
+                        yPos += 3;
+                    });
+                }
+
+                // Footer
+                checkNewPage(15);
+                yPos += 5;
+                doc.setDrawColor(102, 126, 234);
+                doc.setLineWidth(0.5);
+                doc.line(margin, yPos, 195, yPos);
+                yPos += 5;
+                doc.setFontSize(9);
+                doc.setTextColor(150, 150, 150);
+                doc.text('Generated by Daylist - Your Personal Planner', 105, yPos, { align: 'center' });
+
+                // Save the PDF
+                doc.save(`daylist-shared-data-${Date.now()}.pdf`);
+            },
+            
+            hexToRgb(hex) {
+                const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+                return result ? {
+                    r: parseInt(result[1], 16),
+                    g: parseInt(result[2], 16),
+                    b: parseInt(result[3], 16)
+                } : { r: 102, g: 126, b: 234 };
+            }
+        };
+        
+        // Initialize when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => ShareViewer.init());
+        } else {
+            ShareViewer.init();
+        }
+
+        // Close download menu when clicking outside
+        document.addEventListener('click', (e) => {
+            const menu = document.getElementById('downloadMenu');
+            const btn = document.getElementById('downloadBtn');
+            if (menu && btn && !btn.contains(e.target) && !menu.contains(e.target)) {
+                menu.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# robots.txt for Daylist
+User-agent: *
+Allow: /
+Allow: /index.html
+Allow: /start.html
+Allow: /courses.html
+Allow: /schedule.html
+Allow: /notes.html
+Allow: /calendar.html
+Allow: /statistics.html
+Allow: /settings.html
+Allow: /notifications.html
+
+# Disallow admin/config files
+Disallow: /google-config.js
+
+# Sitemap location (create this file when you publish)
+Sitemap: https://yourdomain.com/sitemap.xml
